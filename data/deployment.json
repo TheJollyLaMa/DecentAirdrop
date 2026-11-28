@@ -1,0 +1,12 @@
+{
+  "format": "decent-default-deployment-v1",
+  "contractName": "DecentAirdropV1",
+  "chainId": 8453,
+  "address": "0x64Ace0BDc76c18Fa07dbe2cDC8CAaB510FB71961",
+  "owner": "0xcAeEd8422fB5682C298B7F0971906d446fFd4e7a",
+  "deployer": "0xcAeEd8422fB5682C298B7F0971906d446fFd4e7a",
+  "transactionHash": "0x92e7d98e5c7bd5defffed4091e70ed7c3c25a49b80ed2ee7acc43a751c58b4f9",
+  "blockNumber": 63474663,
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "runtimeCodeHash": "0xa0d40c5030df18b254fa23fdcab0c7d35fd277be33ad4dc40964d70108ca9ac0"
+}

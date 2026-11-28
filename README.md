@@ -20,7 +20,7 @@
 
 ## 🌟 **Project Description**
 
-**Decent Airdrop DApp** prepares same-chain native/ERC-20 distributions to multiple recipients. **Every Decent app now runs on Base.** The Base airdrop contract is not deployed yet, so sending on Base is blocked until its source is recovered, reviewed and deployed. The older Optimism, Polygon and MintMe deployments are retired legacy contracts and are not used by the Decent ecosystem. This is not a bridge.
+**Decent Airdrop DApp** prepares same-chain native/ERC-20 distributions to multiple recipients. **Every Decent app now runs on Base.** Airdrops send through `DecentAirdropV1` on Base ([`0x64Ace0BDc76c18Fa07dbe2cDC8CAaB510FB71961`](https://basescan.org/address/0x64Ace0BDc76c18Fa07dbe2cDC8CAaB510FB71961)). The older Optimism, Polygon and MintMe deployments are retired legacy contracts and are not used by the Decent ecosystem. This is not a bridge.
 
 🔹 **Easily distribute tokens** across multiple recipients  
 🔹 **Base-first**: Ommm and USDC on Base are the listed tokens  
@@ -34,7 +34,7 @@ Use preparation and review before considering a distribution. Wallet integration
 
 ## 🚀 **Features**
 
-✅ **Explicit Network Gates** – No placeholder deployments; Base sending opens only after an approved, verified Base deployment
+✅ **Base-only sending** – the app sends only through the verified Base contract; retired chains are blocked
 ✅ **Exact Amounts** – Decimal strings, actual token decimals and integer totals; no floating-point transfer amounts
 ✅ **Custom Token & Native Coin Support** – Airdrop **ERC-20 tokens (Ommm, USDC) or ETH on Base**  
 ✅ **MetaMask Integration** – Easily connect and execute transactions  
@@ -44,7 +44,7 @@ Use preparation and review before considering a distribution. Wallet integration
 
 ## 🏗 **How It Works**
 1️⃣ **Connect your MetaMask wallet**  
-2️⃣ **Select the blockchain in your wallet** (sending requires a configured deployment)
+2️⃣ **Switch your wallet to Base**
 3️⃣ **Enter wallet addresses & airdrop amounts**  
 4️⃣ **Choose a token (or use native ETH)**  
 5️⃣ **Click "Prepare only" to inspect exact totals without transactions. Then explicitly choose "Review and send airdrop" if appropriate.**
@@ -63,14 +63,13 @@ Use preparation and review before considering a distribution. Wallet integration
 
 ## 📅 **Milestones**
 ### ✅ **Achieved**
-- **🚀 Multi-chain contract deployment**  
+- **🚀 `DecentAirdropV1` deployed on Base**  
 - **📡 Auto-chain detection & contract selection**  
 - **⚡ Integrated Airdrop logic with UI**  
 - **🔗 ERC-20 Token Approval System**  
 - **🎨 Beautiful and Intuitive UI/UX**  
 
 ### 🚧 **Upcoming**
-- **📡 Approved, verified Base deployment**  
 - **🔗 Decentralized Frontend Hosting via IPFS**  
 - **🛠 DAO & Community Airdrop Modes**  
 - **📈 Advanced Analytics & Airdrop Tracking**  
@@ -80,8 +79,8 @@ Use preparation and review before considering a distribution. Wallet integration
 ## 🔗 **Blockchain Contract Addresses**
 | Network | Contract Address |
 |---------|----------------|
-| **Ethereum** | Not deployed/configured; sending blocked |
-| **Base** (current home) | Not deployed yet; sending blocked |
+| **Base** (current home) | [`0x64Ace0BDc76c18Fa07dbe2cDC8CAaB510FB71961`](https://basescan.org/address/0x64Ace0BDc76c18Fa07dbe2cDC8CAaB510FB71961) |
+| Ethereum | Not deployed; sending blocked |
 | Optimism (legacy, retired) | `0x48Fa7CC60950783820c22392c6F9127cd4eA30f9` |
 | Polygon (legacy, retired) | `0x64717B442c6ff1F2f71da09e11ABa7946EE4C5FD` |
 | MintMe (legacy, retired) | `0x5436865bF0aC7470d16C14f6B6E6e0F59333A5c9` |
@@ -106,12 +105,14 @@ A failed/cancelled send can leave earlier approvals in place: inspect and revoke
 allowances as needed. Gas is additional. Fee-on-transfer/rebasing tokens and
 nonstandard contracts require separate compatibility testing.
 
-**Base deployment remains blocked:** recover/review the actual Solidity source,
-match existing deployments where claimed, test it locally, select authorized
-roles/deployment parameters, then explicitly authorize and verify a Base
-deployment before adding its address. No deployment or real transfer was made
-as part of this readiness work; this repository currently supplies an ABI, not
-reproducible Solidity deployment provenance.
+**Base contract:** `contracts/DecentAirdropV1.sol` (source in this repo) is a pass-through
+airdrop with the same `sendAirdrop` ABI and events the app already used. Tokens move
+straight from the sender to each recipient with `transferFrom`, native coin is split
+exactly, and nothing is held by the contract. Any asset forced into it can be recovered
+by the owner, decentagency.eth (A Decent Agency prototype policy).
+`npm test` compiles it and runs local contract tests. Deployment receipt and runtime
+code hash: [`data/deployment.json`](data/deployment.json). `scripts/deploy-base.mjs`
+simulates a deployment against live Base state by default; `--broadcast` deploys.
 
 ### Reuse decision
 

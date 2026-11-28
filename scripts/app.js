@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const chainId = Number(BigInt(state.chainId));
         const icon = document.getElementById('chain-icon');
-        const icons = { 1: 'Ethereum.png', 10: 'Optimism.png', 137: 'Polygon.png', 24734: 'MintMe.png' };
+        const icons = { 1: 'Ethereum.png', 10: 'Optimism.png', 137: 'Polygon.png', 8453: 'Eth.gif', 24734: 'MintMe.png' };
         icon.hidden = !icons[chainId];
         if (icons[chainId]) icon.src = `./assets/${icons[chainId]}`;
         try {

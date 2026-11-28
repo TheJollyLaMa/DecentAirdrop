@@ -51,10 +51,10 @@ test("bad recipients, duplicate rows and empty distributions fail explicitly", (
     assert.throws(() => prepareAirdrop(value), /positive/);
 });
 
-test("Base is modeled but cannot send before an approved deployment; placeholders are absent", () => {
-    assert.equal(NETWORKS[8453].name, "Base");
-    assert.throws(() => deployedNetwork(8453), /no configured/);
-    assert.throws(() => deployedNetwork(1), /no configured/);
-    assert.throws(() => deployedNetwork(123), /no configured/);
-    assert.match(deployedNetwork(10).address, /^0x[0-9a-fA-F]{40}$/);
+test("only Base can send; retired legacy chains and unknown chains are blocked", async () => {
+    assert.equal(deployedNetwork(8453).address, "0x64Ace0BDc76c18Fa07dbe2cDC8CAaB510FB71961");
+    const record = JSON.parse(await import("node:fs").then(fs => fs.readFileSync("data/deployment.json", "utf8")));
+    assert.equal(record.chainId, 8453);
+    assert.equal(record.address, NETWORKS[8453].address);
+    for (const chainId of [1, 10, 137, 24734, 123]) assert.throws(() => deployedNetwork(chainId), /Base only/);
 });

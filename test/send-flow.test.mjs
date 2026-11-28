@@ -30,7 +30,7 @@ async function harness(t, options = {}) {
         }
     });
     t.mock.method(console, "error", () => {});
-    const chainId = options.chainId ?? 10;
+    const chainId = options.chainId ?? 8453;
     let changedAccount = options.changedAccount;
     globalThis.document = {
         getElementById: element,
@@ -126,7 +126,7 @@ async function harness(t, options = {}) {
 }
 
 test("prepare-only reads decimals but never connects, approves, simulates or sends", async t => {
-    const flow = await harness(t, { token: true, chainId: 8453 });
+    const flow = await harness(t, { token: true, chainId: 10 });
     await flow.click(false);
     assert.deepEqual(flow.calls, ["network", "decimals"]);
     assert.match(flow.status(), /Prepared only/);
@@ -149,8 +149,8 @@ test("disconnected header session gates send before approvals", async t => {
     assert.equal(flow.calls.some(call => Array.isArray(call) && ['approve', 'send'].includes(call[0])), false);
 });
 
-test("Base and missing bytecode block sending before wallet connection", async t => {
-    for (const options of [{ chainId: 8453 }, { noCode: true }]) {
+test("retired chains and missing bytecode block sending before wallet connection", async t => {
+    for (const options of [{ chainId: 10 }, { chainId: 137 }, { noCode: true }]) {
         await t.test(JSON.stringify(options), async t => {
             const flow = await harness(t, options);
             await flow.click(true);
