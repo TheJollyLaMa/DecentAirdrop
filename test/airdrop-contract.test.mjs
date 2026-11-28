@@ -1,0 +1,95 @@
+import { before, after, beforeEach, afterEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import ganache from 'ganache';
+import { BrowserProvider, ContractFactory, Contract, ZeroAddress } from 'ethers';
+import { compile } from '../scripts/compile.mjs';
+
+const artifact = name => JSON.parse(fs.readFileSync(`build/${name}.json`));
+let chain, provider, signers, addrs, airdrop, token, snapshot;
+const deploy = async (name, signer = signers[0]) => {
+  const a = artifact(name);
+  const contract = await new ContractFactory(a.abi, a.bytecode, signer).deploy();
+  await contract.waitForDeployment();
+  return contract;
+};
+const mined = async tx => (await tx).wait();
+const balance = async account => BigInt(await provider.send('eth_getBalance', [account, 'latest']));
+
+before(async () => {
+  compile();
+  chain = ganache.provider({ logging: { quiet: true }, chain: { chainId: 31337, hardfork: 'shanghai' },
+    wallet: { deterministic: true, totalAccounts: 5 } });
+  provider = new BrowserProvider(chain, undefined, { cacheTimeout: -1 });
+  provider.pollingInterval = 10;
+  signers = await Promise.all([0, 1, 2, 3].map(n => provider.getSigner(n)));
+  addrs = await Promise.all(signers.map(s => s.getAddress()));
+  airdrop = await deploy('DecentAirdropV1');
+  token = await deploy('TestToken');
+  await mined(token.mint(addrs[0], 1000n));
+  await mined(token.approve(airdrop.target, 1000n));
+});
+after(async () => { provider?.destroy(); await chain?.disconnect(); });
+beforeEach(async () => { snapshot = await provider.send('evm_snapshot', []); });
+afterEach(async () => { await provider.send('evm_revert', [snapshot]); });
+
+test('frontend ABI matches the deployed contract interface', () => {
+  const app = JSON.parse(fs.readFileSync('data/Airdrop.json'));
+  const sig = abi => new Contract(ZeroAddress, abi).interface;
+  for (const name of ['sendAirdrop', 'owner']) {
+    assert.equal(sig(app).getFunction(name).format('full'), sig(artifact('DecentAirdropV1').abi).getFunction(name).format('full'));
+  }
+  for (const name of ['NativeAirdropSent', 'TokenAirdropSent']) {
+    assert.equal(sig(app).getEvent(name).topicHash, sig(artifact('DecentAirdropV1').abi).getEvent(name).topicHash);
+    assert.equal(sig(app).getEvent(name).format('full'), sig(artifact('DecentAirdropV1').abi).getEvent(name).format('full'));
+  }
+});
+
+test('token and native airdrop pass straight through to recipients', async () => {
+  const [, a, b] = addrs;
+  const before = [await balance(a), await balance(b)];
+  const receipt = await mined(airdrop.sendAirdrop([a, b], [token.target], [[30n, 70n]], 5n, 'Base launch', { value: 10n }));
+  assert.equal(await token.balanceOf(a), 30n);
+  assert.equal(await token.balanceOf(b), 70n);
+  assert.equal(await token.balanceOf(airdrop.target), 0n);
+  assert.equal(await balance(a), before[0] + 5n);
+  assert.equal(await balance(b), before[1] + 5n);
+  assert.equal(await balance(airdrop.target), 0n);
+  const names = receipt.logs.map(log => airdrop.interface.parseLog(log)?.name);
+  assert.deepEqual(names, ['TokenAirdropSent', 'NativeAirdropSent']);
+});
+
+test('malformed or unfunded airdrops revert atomically', async () => {
+  const [, a, b] = addrs;
+  const bad = [
+    () => airdrop.sendAirdrop([], [], [], 1n, 'x'),
+    () => airdrop.sendAirdrop([a], [], [], 1n, ''),
+    () => airdrop.sendAirdrop([a], [], [], 0n, 'x'),
+    () => airdrop.sendAirdrop([a, b], [], [], 1n, 'x', { value: 1n }),
+    () => airdrop.sendAirdrop([ZeroAddress], [], [], 1n, 'x', { value: 1n }),
+    () => airdrop.sendAirdrop([a], [token.target], [], 0n, 'x'),
+    () => airdrop.sendAirdrop([a, b], [token.target], [[1n]], 0n, 'x'),
+    () => airdrop.sendAirdrop([a], [token.target], [[0n]], 0n, 'x'),
+    () => airdrop.sendAirdrop([a], [addrs[3]], [[1n]], 0n, 'x'),
+    () => airdrop.sendAirdrop([a, b], [token.target], [[600n, 600n]], 0n, 'x'),
+  ];
+  for (const call of bad) await assert.rejects(call);
+  assert.equal(await token.balanceOf(addrs[0]), 1000n);
+});
+
+test('a rejecting native recipient reverts the whole airdrop', async () => {
+  const receiver = await deploy('Receiver');
+  await mined(receiver.configure(true, ZeroAddress, '0x'));
+  await assert.rejects(() => airdrop.sendAirdrop([addrs[1], receiver.target], [token.target], [[1n, 1n]], 1n, 'x', { value: 2n }));
+  assert.equal(await token.balanceOf(addrs[1]), 0n);
+});
+
+test('owner-only prototype recovery and ownership transfer', async () => {
+  await mined(token.mint(airdrop.target, 9n));
+  await assert.rejects(() => airdrop.connect(signers[1]).recoverPrototype(token.target, addrs[1], 9n));
+  await mined(airdrop.recoverPrototype(token.target, addrs[2], 9n));
+  assert.equal(await token.balanceOf(addrs[2]), 9n);
+  await assert.rejects(() => airdrop.connect(signers[1]).transferOwnership(addrs[1]));
+  await mined(airdrop.transferOwnership(addrs[1]));
+  assert.equal(await airdrop.owner(), addrs[1]);
+});

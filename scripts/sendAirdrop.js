@@ -19,7 +19,7 @@ export async function displayContractAddress() {
     contractAddressDisplay.replaceChildren();
     if (!network?.address) {
         contractAddressDisplay.textContent = raw
-            ? `${network?.name || "This network"}: no configured deployment. Base is not deployed; preparation does not send funds.`
+            ? `${network?.name || "This network"}: no configured deployment. Decent airdrops run on Base only; switch your wallet to Base.`
             : "Connect an EVM wallet to inspect the network. No funds are sent by preparing a plan.";
         return;
     }
