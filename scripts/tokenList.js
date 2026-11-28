@@ -6,19 +6,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const addTokenButton = document.getElementById("add-token");
 
     const tokenAddressesByNetwork = {
-        10: [ // Optimism
+        10: [ // Optimism (legacy, retired)
             { address: "0xDb83f6d02a9fA73fc1B47A0Cfff33D2dC66aD619", symbol: "SHT", icon: "./assets/SHT.png", decimals: 18 },
             { address: "0x4F604735c1cF31399C6E711D5962b2B3E0225AD3", symbol: "USDGLO", icon: "./assets/USDGLO.png", decimals: 18 },
         ],
-        137: [ // Polygon
+        137: [ // Polygon (legacy, retired)
             { address: "0x81cCeF6414D4CDbed9FD6Ea98c2D00105800cd78", symbol: "SHT", icon: "./assets/SHT.png", decimals: 18 },
             { address: "0x4F604735c1cF31399C6E711D5962b2B3E0225AD3", symbol: "USDGLO", icon: "./assets/USDGLO.png", decimals: 18 },
             { address: "0xECd78F43750CB373DA5A9788FD583F10EcB5c00C", symbol: "BOBCAT", icon: "./assets/BobCat.png", decimals: 18 },
             { address: "0xC95e30880d4b2756684Ef2362204fbAc4806095B", symbol: "W8W", icon: "./assets/WithinTheVacuum.png", decimals: 18 },
             { address: "0x3932EDe1518Db273ef593d84D011C0D8c169143D", symbol: "EBT", icon: "./assets/Eclipse.png", decimals: 18 },
-            { address: "0x1a74f818F1b42dBFcE449c7Fa93B107C6e4A2433", symbol: "OMMM", icon: "./assets/Ommm.png", decimals: 18 },
         ],
-        8453: [
+        8453: [ // Base: the current home of every Decent app
+            { address: "0xD3244Ac3552e983bdf2b9DD5c0FE51410447b778", symbol: "Ommm", icon: "./assets/Ommm.png", decimals: 18 },
             { address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", symbol: "USDC", icon: "./assets/Eth.gif", decimals: 6 },
         ]
     };

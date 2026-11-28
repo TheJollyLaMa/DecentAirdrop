@@ -1,10 +1,7 @@
 <div align="center">
     <img src="./assets/SecretPyramid.png" alt="Ommm" width="100" height="100">
     <img src="./metamask.png" alt="MetaMask Logo" width="100" height="100">
-    <img src="./assets/Polygon.png" alt="Polygon" width="100" height="100">
-    <img src="./assets/SHT.png" alt="Polygon" width="100" height="100">
-    <img src="./assets/USDGLO.png" alt="Polygon" width="100" height="100">
-    <img src="./assets/Optimism.png" alt="Optimism" width="100" height="100">
+    <img src="./assets/Ommm.png" alt="Ommm" width="100" height="100">
     <img src="./metamask.png" alt="MetaMask Logo" width="100" height="100">
     <img src="./assets/SecretPyramid.png" alt="Ommm" width="100" height="100">
 
@@ -12,7 +9,7 @@
 
 <div align="center">
     <h1>Decent Airdrop DApp</h1>
-    <h3>Effortless & Decentralized Airdrops Across Blockchains</h3>
+    <h3>Effortless & Decentralized Airdrops on Base</h3>
 </div>
 
 <div align="center">
@@ -23,10 +20,10 @@
 
 ## 🌟 **Project Description**
 
-**Decent Airdrop DApp** prepares same-chain native/ERC-20 distributions to multiple recipients. Configured deployments exist for **Optimism, Polygon and MintMe**; their source/bytecode provenance still needs independent verification. **Ethereum and Base have no configured deployment and cannot send.** This is not a bridge.
+**Decent Airdrop DApp** prepares same-chain native/ERC-20 distributions to multiple recipients. **Every Decent app now runs on Base.** The Base airdrop contract is not deployed yet, so sending on Base is blocked until its source is recovered, reviewed and deployed. The older Optimism, Polygon and MintMe deployments are retired legacy contracts and are not used by the Decent ecosystem. This is not a bridge.
 
 🔹 **Easily distribute tokens** across multiple recipients  
-🔹 **Supports multiple blockchain networks** and auto-detects the correct contract  
+🔹 **Base-first**: Ommm and USDC on Base are the listed tokens  
 🔹 **Requests transaction signatures through an EVM wallet**
 🔹 **Integrated contract UI for effortless execution**  
 🔹 **Decentralized UI hosted on IPFS (soon! 🚀)**  
@@ -37,9 +34,9 @@ Use preparation and review before considering a distribution. Wallet integration
 
 ## 🚀 **Features**
 
-✅ **Explicit Network Gates** – Configured Optimism, Polygon and MintMe addresses; no placeholder Ethereum/Base deployments
+✅ **Explicit Network Gates** – No placeholder deployments; Base sending opens only after an approved, verified Base deployment
 ✅ **Exact Amounts** – Decimal strings, actual token decimals and integer totals; no floating-point transfer amounts
-✅ **Custom Token & Native Coin Support** – Airdrop **ERC-20 tokens or ETH/MATIC**  
+✅ **Custom Token & Native Coin Support** – Airdrop **ERC-20 tokens (Ommm, USDC) or ETH on Base**  
 ✅ **MetaMask Integration** – Easily connect and execute transactions  
 ✅ **Read-Only Preparation** – No wallet connection request, approvals or transfers from the prepare button
 
@@ -49,7 +46,7 @@ Use preparation and review before considering a distribution. Wallet integration
 1️⃣ **Connect your MetaMask wallet**  
 2️⃣ **Select the blockchain in your wallet** (sending requires a configured deployment)
 3️⃣ **Enter wallet addresses & airdrop amounts**  
-4️⃣ **Choose a token (or use native currency like ETH/MATIC)**  
+4️⃣ **Choose a token (or use native ETH)**  
 5️⃣ **Click "Prepare only" to inspect exact totals without transactions. Then explicitly choose "Review and send airdrop" if appropriate.**
 6️⃣ **Track the transaction in the blockchain explorer**  
 
@@ -73,7 +70,7 @@ Use preparation and review before considering a distribution. Wallet integration
 - **🎨 Beautiful and Intuitive UI/UX**  
 
 ### 🚧 **Upcoming**
-- **📡 Expand to more chains (Arbitrum, zkSync, Base)**  
+- **📡 Approved, verified Base deployment**  
 - **🔗 Decentralized Frontend Hosting via IPFS**  
 - **🛠 DAO & Community Airdrop Modes**  
 - **📈 Advanced Analytics & Airdrop Tracking**  
@@ -84,10 +81,10 @@ Use preparation and review before considering a distribution. Wallet integration
 | Network | Contract Address |
 |---------|----------------|
 | **Ethereum** | Not deployed/configured; sending blocked |
-| **Base** | Not deployed/configured; sending blocked |
-| **Optimism** | `0x48Fa7CC60950783820c22392c6F9127cd4eA30f9` |
-| **Polygon** | `0x64717B442c6ff1F2f71da09e11ABa7946EE4C5FD` |
-| **MintMe** | `0x5436865bF0aC7470d16C14f6B6E6e0F59333A5c9` |
+| **Base** (current home) | Not deployed yet; sending blocked |
+| Optimism (legacy, retired) | `0x48Fa7CC60950783820c22392c6F9127cd4eA30f9` |
+| Polygon (legacy, retired) | `0x64717B442c6ff1F2f71da09e11ABa7946EE4C5FD` |
+| MintMe (legacy, retired) | `0x5436865bF0aC7470d16C14f6B6E6e0F59333A5c9` |
 
 ### Readiness and validation
 
@@ -150,10 +147,7 @@ We **welcome contributions!** If you’d like to add features or improve the pro
 <div align="center">
     <img src="./assets/SecretPyramid.png" alt="Ommm" width="100" height="100">
     <img src="./metamask.png" alt="MetaMask Logo" width="100" height="100">
-    <img src="./assets/Polygon.png" alt="Polygon" width="100" height="100">
-    <img src="./assets/SHT.png" alt="Polygon" width="100" height="100">
-    <img src="./assets/USDGLO.png" alt="Polygon" width="100" height="100">
-    <img src="./assets/Optimism.png" alt="Optimism" width="100" height="100">
+    <img src="./assets/Ommm.png" alt="Ommm" width="100" height="100">
     <img src="./metamask.png" alt="MetaMask Logo" width="100" height="100">
     <img src="./assets/SecretPyramid.png" alt="Ommm" width="100" height="100">
     <br>
