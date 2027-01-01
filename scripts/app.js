@@ -14,10 +14,10 @@ document.addEventListener('DOMContentLoaded', () => {
         button.classList.toggle('disconnected', !state.connected);
         if (!state.connected) {
             document.getElementById('airdrop-events').replaceChildren();
-            document.getElementById('chain-icon').hidden = true;
             document.getElementById('contract-address-display').textContent = 'Disconnected. Connect explicitly to inspect a deployment.';
             for (const select of document.querySelectorAll('.token-input-container select')) {
-                select.innerHTML = "<option value=''>Connect wallet to load tokens</option>";
+                select.innerHTML = "<option value=''>Connect wallet</option>";
+                select.closest('.token-input-container').querySelector('.token-icon').src = './assets/Eth.gif';
             }
             document.getElementById('tally-list').replaceChildren();
             document.getElementById('tally-total-native').textContent = '';
@@ -25,18 +25,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const chainId = Number(BigInt(state.chainId));
-        const icon = document.getElementById('chain-icon');
-        const icons = { 1: 'Ethereum.png', 10: 'Optimism.png', 137: 'Polygon.png', 8453: 'Eth.gif', 24734: 'MintMe.png' };
-        icon.hidden = !icons[chainId];
-        if (icons[chainId]) icon.src = `./assets/${icons[chainId]}`;
+        document.getElementById('status').textContent = chainId === 8453
+            ? 'Connected to Base. Review each amount and recipient before sending.'
+            : 'Switch your wallet to Base to send an airdrop.';
         try {
             await displayContractAddress(chainId);
             if (request !== generation) return;
-            await displayAirdropTimeline();
-            if (request !== generation) return;
-            if (typeof window.updateNativeCurrency === 'function') await window.updateNativeCurrency();
-            if (request !== generation) return;
-            if (typeof window.updateTokenDropdown === 'function') await window.updateTokenDropdown();
+            if (chainId !== 8453) document.getElementById('airdrop-events').replaceChildren();
+            await Promise.all([window.updateNativeCurrency(), window.updateTokenDropdown(), chainId === 8453 && displayAirdropTimeline()]);
         } catch (error) {
             if (request === generation) document.getElementById('status').textContent = `Network refresh unavailable: ${error.message}`;
         }

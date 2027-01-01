@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const walletInput = document.createElement("input");
         walletInput.type = "text";
         walletInput.placeholder = "Enter Wallet Address";
+        walletInput.setAttribute("aria-label", "Recipient wallet");
 
         // Add listener for changes to the wallet input
         walletInput.addEventListener("input", () => {
@@ -32,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Create Delete Button for Wallet Input
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "🗑️";
+        deleteButton.setAttribute("aria-label", "Remove wallet");
         deleteButton.classList.add("delete-button");
         deleteButton.type = "button";
         deleteButton.addEventListener("click", () => {

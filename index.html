@@ -21,10 +21,10 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="./assets/umbrella.png" type="image/x-icon">
+  <link rel="icon" href="./assets/umbrella_transparent.png" type="image/png">
   <title>Decent Airdrop</title>
-  <link rel="stylesheet" href="styles/general.css">
-  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/general.css?v=neon">
+  <link rel="stylesheet" href="styles/components.css?v=neon">
 </head>
 <body>
   <decent-header></decent-header>
@@ -58,11 +58,12 @@
   <div class="scrollable-content">
     <div class="container">
         <div id="chain-icon-wrapper">
-            <img id="chain-icon" src="./assets/Eth.gif" alt="Chain Icon" />
+            <img id="chain-icon" src="./assets/umbrella_transparent.png" alt="" />
         </div>
 
         <form id="airdrop-form">
-            <h1>MetaMask Airdrop</h1>
+            <h1>Airdrop on Base</h1>
+            <p class="per-wallet">Amounts per wallet · ETH optional</p>
             <!-- Section for Native Coin Amount -->
             <div id="native-currency-section" class="native-currency-container">
                 <div class="native-coin-display">
@@ -72,30 +73,30 @@
                 </div>
             </div>
 
-            <br><hr><br>
+            <hr>
             <!-- Token Dropdown and Amount Input -->
             <div id="tokens-container">
                 <div class="token-input-container">
                     <img src="./assets/Eth.gif" alt="Token Icon" class="token-icon dropdown-icon" />
                     <input type="text" inputmode="decimal" placeholder="Token Amount" aria-label="Token amount per recipient" />
-                    <select id="tokens-dropdown" class="tokens-dropdown"></select>
-                    <button type="button" class="delete-button">🗑️</button>
+                    <select id="tokens-dropdown" class="tokens-dropdown" aria-label="Token"></select>
+                    <button type="button" class="delete-button" aria-label="Remove token">🗑️</button>
                 </div>
             </div>
             
             <button type="button" id="add-token">Add Token</button>
-            <br><hr><br>
+            <hr>
             
             <!-- Wallet Inputs -->
             <div id="wallets-container">
                 <div class="wallet-input-container">
-                    <input type="text" placeholder="Enter Wallet Address" />
-                    <button type="button" class="delete-button">🗑️</button>
+                    <input type="text" placeholder="Enter Wallet Address" aria-label="Recipient wallet" />
+                    <button type="button" class="delete-button" aria-label="Remove wallet">🗑️</button>
                 </div>
             </div>
             <button type="button" id="add-wallet">Add Wallet</button>
 
-            <br><hr><br>
+            <hr>
             
             <!-- Tally Section -->
             <div id="tally-section" class="tally-section">
@@ -109,9 +110,9 @@
 
             <!-- Campaign Name Input -->
             <div id="campaign-name-container">
-                <input type="text" id="campaign-name" placeholder="Enter Campaign Name" />
+                <input type="text" id="campaign-name" placeholder="Campaign name (public)" aria-label="Campaign name (public)" />
             </div>
-            <br><hr><br>    
+            <hr>
 
             <!-- Send Airdrop Button -->
             <button type="button" id="prepare-airdrop">Prepare only (no transactions)</button>
@@ -126,14 +127,21 @@
     </div>
 
     <!-- Airdrop Events -->
-    <br><hr><br>
-
     <section id="airdrop-events-section">
         <h2>📜 Airdrop Event Timeline</h2>
         <div id="airdrop-events"></div>
     </section>
 
   </div>
+
+    <dialog id="airdrop-review" aria-labelledby="review-title">
+      <h2 id="review-title">Review Base airdrop</h2>
+      <p id="review-plan"></p>
+      <form method="dialog">
+        <button value="cancel" autofocus>Cancel</button>
+        <button value="send">Confirm send</button>
+      </form>
+    </dialog>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
     <script type="module" src="scripts/app.js"></script>

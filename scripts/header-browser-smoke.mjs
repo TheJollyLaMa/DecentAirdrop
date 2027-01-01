@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
-const repo = path.basename(root).replace('marathon-', '');
+const repo = 'airdrop';
 const entries = {
   escrow: ['index.html', 'default/index.html'],
   invoice: ['index.html', 'default/index.html'],
@@ -129,7 +129,7 @@ try {
     await page.locator('main #status, #status').getByText(/Prepared only/).waitFor();
     assert.equal(await page.evaluate(() => walletTest.requests.includes('eth_requestAccounts')), false);
     await page.locator('#send-airdrop').click();
-    await page.locator('#status').getByText(/No contract bytecode/).waitFor();
+    await page.locator('#status').getByText(/no configured airdrop deployment/).waitFor();
     assert.equal(await page.evaluate(() => walletTest.requests.includes('eth_requestAccounts')), false);
     await header.getByRole('button', { name: 'Connect wallet', exact: true }).click();
     await header.getByText(/Rejected by user/).waitFor();
@@ -139,7 +139,7 @@ try {
     await header.getByRole('button', { name: 'Disconnect wallet', exact: true }).waitFor();
     await header.locator('wallet-connect').getByText(/Optimism/).waitFor();
     await page.locator('#send-airdrop').click();
-    await page.locator('#status').getByText(/No contract bytecode/).waitFor();
+    await page.locator('#status').getByText(/no configured airdrop deployment/).waitFor();
     assert.equal(await page.evaluate(() => walletTest.requests.filter(method => method === 'eth_requestAccounts').length), 2);
     if (entry.includes('default/')) {
       await page.locator('main #connect').click();
@@ -158,9 +158,9 @@ try {
     await page.evaluate(() => walletTest.emit('chainChanged', '0x2105'));
     await header.locator('wallet-connect').getByText(/Base/).waitFor();
     await page.locator('#prepare-airdrop').click();
-    await page.locator('#status').getByText(/sending is unavailable/).waitFor();
+    await page.locator('#status').getByText(/Prepared only.*Base/).waitFor();
     await page.locator('#send-airdrop').click();
-    await page.locator('#status').getByText(/deployment/i).waitFor();
+    await page.locator('#status').getByText(/No contract bytecode/).waitFor();
     if (entry.includes('default/')) {
       await page.locator('main #connect').click();
       await page.locator('main #status').getByText(/Wrong chain/).waitFor();
@@ -175,7 +175,7 @@ try {
     const about = header.locator('about-modal').getByRole('dialog');
     await about.waitFor();
     await about.getByRole('heading', { name: 'About DecentAirdrop', exact: true }).waitFor();
-    await about.getByText(/Recipient preparation and guarded/).waitFor();
+    await about.getByText(/Ommm, USDC and optional ETH/).waitFor();
     await about.locator('summary').filter({ hasText: 'Review, approvals and receipts' }).click();
     await about.getByText(/earlier approvals can remain/).waitFor();
     const aboutBox = await about.boundingBox();

@@ -1,7 +1,6 @@
 import { detectChain } from "./helpers.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
-    const nativeCoinAmountInput = document.getElementById("native-coin-amount");
     const nativeCoinSymbol = document.getElementById("native-coin-symbol");
 
     // Function to set the native coin symbol and icon
@@ -29,15 +28,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         // Update the icon and label in the UI
-        nativeCoinSymbol.innerHTML = `
-            <img src="${nativeCoin.icon}" alt="${nativeCoin.name}" class="native-coin-icon" />
-            ${nativeCoin.name}
-        `;
+        document.querySelector(".native-coin-icon").src = nativeCoin.icon;
+        nativeCoinSymbol.textContent = nativeCoin.name;
     };
 
     // Update the native currency display on page load
-    await updateNativeCurrency();
-
-    // Expose the function globally if needed elsewhere
     window.updateNativeCurrency = updateNativeCurrency;
+    await updateNativeCurrency();
 });

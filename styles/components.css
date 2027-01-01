@@ -19,11 +19,13 @@ form input, form select {
     padding: 20px;
     border-radius: 20px;
     box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
-    width: 400px;
+    box-sizing: border-box;
+    width: min(440px, 100%);
+    overflow-wrap: anywhere;
     text-align: center;
     color: #fff;
     overflow: visible;
-    margin-top: 80px;
+    margin-top: 58px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -35,7 +37,7 @@ form input, form select {
 /* Fix chain icon placement */
 #chain-icon-wrapper {
     position: absolute;
-    top: -70px;
+    top: -56px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 10;
@@ -43,8 +45,8 @@ form input, form select {
     padding: 10px;
     border-radius: 50%;
     box-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
-    width: 80px;
-    height: 80px;
+    width: 62px;
+    height: 62px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -99,13 +101,38 @@ form input, form select {
 
 /* Scrollable Content */
 .scrollable-content {
-    margin-top: 120px;
-    height: calc(100vh - 120px);
-    overflow-y: auto;
     width: 100%;
-    padding: 20px;
+    padding: 16px clamp(10px, 3vw, 24px);
     box-sizing: border-box;
 }
+
+#airdrop-form { width: 100%; }
+#airdrop-form h1 { margin: 16px 0 6px; font-size: clamp(22px, 5vw, 30px); }
+.per-wallet, #status, #contract-address-display, #review-plan, #tally-section p, #tally-list {
+    font: 15px/1.45 system-ui, sans-serif;
+}
+.per-wallet { margin: 0 0 16px; color: #a9fffa; }
+#airdrop-form hr { border: 0; border-top: 1px solid #88e7ed88; margin: 14px 0; }
+form input::placeholder { color: #c7cbd3; }
+form select { color-scheme: dark; }
+form option { background: #141525; }
+#status, .native-coin-display { max-width: 100%; }
+#airdrop-review {
+    color: white;
+    background: #090d14;
+    border: 1px solid cyan;
+    border-radius: 18px;
+    box-shadow: 0 0 18px #00ffff80;
+    box-sizing: border-box;
+    width: min(460px, 94vw);
+    max-height: 90dvh;
+}
+#airdrop-review::backdrop { background: #000b; }
+#airdrop-review h2 { color: cyan; font-size: 20px; }
+#review-plan { white-space: pre-line; overflow-wrap: anywhere; }
+#airdrop-review form { display: flex; flex-wrap: wrap; justify-content: center; }
+#airdrop-review button { margin: 6px; padding: 12px; }
+#airdrop-review [value="cancel"], #prepare-airdrop { background: #152632; color: white; }
 
 /* Wallet and Token Input Containers */
 .wallet-input-container,
@@ -120,7 +147,9 @@ form input, form select {
 .wallet-input-container input,
 .token-input-container input,
 .token-input-container select {
-    flex: 1; /* Take up remaining space in the row */
+    flex: 1;
+    min-width: 0;
+    margin: 0;
 }
 
 /* Trashcan (Delete Button) */
@@ -131,9 +160,21 @@ form input, form select {
     color: #fff;
     cursor: pointer;
     font-size: 18px;
+    padding: 8px;
+    margin: 0;
+    min-height: 44px;
+    min-width: 44px;
     transition: color 0.3s ease;
 }
 
+@media (max-width: 460px) {
+    .container { padding: 14px; }
+    .token-input-container { display: grid; grid-template-columns: 28px minmax(0, 1fr) 44px; }
+    .token-input-container select { grid-column: 2; grid-row: 1; }
+    .token-input-container input { grid-column: 2; grid-row: 2; }
+    .token-input-container .delete-button { grid-row: 1 / span 2; grid-column: 3; }
+    form input, form select { font-size: 16px; }
+}
 .wallet-input-container .delete-button:hover,
 .token-input-container .delete-button:hover {
     color: #ff0000; /* Change to red on hover */
@@ -178,7 +219,6 @@ button {
     border: none;
     margin: 10px;
     cursor: pointer;
-    text-shadow: 0 0 5px #ff00ff, 0 0 10px #ff00ff;
     transition: all 0.3s ease-in-out;
     box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
 }
@@ -203,14 +243,16 @@ button:active {
 
 #add-token:hover, #add-wallet:hover {
     background-color: #00ffffab;
-    color: #fffb005c;
+    color: #07151c;
     text-shadow: 0 0 5px #a7fefe, 0 0 10px #eaff00;
     box-shadow: 0 0 5px #a7fefe, 0 0 10px #eaff00;
 }
 
-button:focus {
-    outline: none;
+:focus-visible {
+    outline: 3px solid #ffef82;
+    outline-offset: 3px;
 }
+button:disabled { opacity: .65; cursor: wait; }
 
 /* Native Coin Container */
 .native-currency-container {
@@ -233,6 +275,7 @@ button:focus {
 }
 
 #native-coin-amount {
+    min-width: 0;
     flex: 1;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid #fff;
@@ -362,7 +405,9 @@ button:focus {
 }
 
 #airdrop-events-section {
-    margin-top: 40px;
+    margin: 32px auto;
+    max-width: 720px;
+    overflow-wrap: anywhere;
     padding: 20px;
     background: rgba(0, 0, 0, 0.8);
     border-radius: 15px;
@@ -385,13 +430,13 @@ button:focus {
     color: #ffffff;
 }
 
-.event-content a {
+.event-card a {
     color: cyan;
     font-weight: bold;
     text-decoration: none;
 }
 
-.event-content a:hover {
+.event-card a:hover {
     color: #ff0;
 }
 
