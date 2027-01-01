@@ -1,0 +1,48 @@
+name: Refresh airdrop history
+# Keeps data/airdrop-history.json close to the chain head. Public Base RPCs only serve recent logs,
+# so a stale snapshot would leave first-time visitors scanning ranges they cannot read.
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+    inputs:
+      min_advance:
+        description: Write the snapshot only if airdrops or at least this many new blocks were found
+        default: '800000'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: airdrop-history
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      # BASE_RPC_URL is optional; without it the public RPCs are used.
+      - run: node scripts/build-airdrop-history.mjs --min-advance "${MIN_ADVANCE}"
+        env:
+          BASE_RPC_URL: ${{ secrets.BASE_RPC_URL }}
+          MIN_ADVANCE: ${{ inputs.min_advance || '800000' }}
+      - run: node --test test/airdrop-history.test.mjs
+      - name: Commit and redeploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/airdrop-history.json; then echo 'Snapshot unchanged.'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/airdrop-history.json
+          git commit -m 'data: refresh airdrop history snapshot'
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # Pushes made with GITHUB_TOKEN start no workflows; a dispatch does.
+          gh workflow run frontend-pages.yml --ref main
