@@ -1,8 +1,8 @@
 <div align="center">
     <img src="./assets/SecretPyramid.png" alt="Ommm" width="100" height="100">
-    <img src="./metamask.png" alt="MetaMask Logo" width="100" height="100">
+    <img src="./assets/metamask.png" alt="MetaMask Logo" width="100" height="100">
     <img src="./assets/Ommm.png" alt="Ommm" width="100" height="100">
-    <img src="./metamask.png" alt="MetaMask Logo" width="100" height="100">
+    <img src="./assets/metamask.png" alt="MetaMask Logo" width="100" height="100">
     <img src="./assets/SecretPyramid.png" alt="Ommm" width="100" height="100">
 
 </div>
@@ -13,7 +13,7 @@
 </div>
 
 <div align="center">
-    <img height="auto" width="auto" src="./umbrella_transparent.png">
+    <img width="180" alt="Decent Airdrop neon wheel" src="./assets/umbrella_transparent.png">
 </div>
 
 ---
@@ -45,9 +45,9 @@ Use preparation and review before considering a distribution. Wallet integration
 ## 🏗 **How It Works**
 1️⃣ **Connect your MetaMask wallet**  
 2️⃣ **Switch your wallet to Base**
-3️⃣ **Enter wallet addresses & airdrop amounts**  
-4️⃣ **Choose a token (or use native ETH)**  
-5️⃣ **Click "Prepare only" to inspect exact totals without transactions. Then explicitly choose "Review and send airdrop" if appropriate.**
+3️⃣ **Add Token** for each additional asset. Amounts are **per wallet**: 1 Ommm and 2 USDC to two wallets costs 2 Ommm and 4 USDC plus gas. ETH is optional.
+4️⃣ **Add Wallet** for each additional recipient. Enter a public campaign name.
+5️⃣ **Prepare only** checks totals without transactions. **Review and send airdrop** opens a review inside the app, including in Canopy. Check the recipients, totals and addresses before confirming. Token approvals may require separate wallet prompts before the single distribution transaction.
 6️⃣ **Track the transaction in the blockchain explorer**  
 
 ---

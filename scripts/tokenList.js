@@ -6,17 +6,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const addTokenButton = document.getElementById("add-token");
 
     const tokenAddressesByNetwork = {
-        10: [ // Optimism (legacy, retired)
-            { address: "0xDb83f6d02a9fA73fc1B47A0Cfff33D2dC66aD619", symbol: "SHT", icon: "./assets/SHT.png", decimals: 18 },
-            { address: "0x4F604735c1cF31399C6E711D5962b2B3E0225AD3", symbol: "USDGLO", icon: "./assets/USDGLO.png", decimals: 18 },
-        ],
-        137: [ // Polygon (legacy, retired)
-            { address: "0x81cCeF6414D4CDbed9FD6Ea98c2D00105800cd78", symbol: "SHT", icon: "./assets/SHT.png", decimals: 18 },
-            { address: "0x4F604735c1cF31399C6E711D5962b2B3E0225AD3", symbol: "USDGLO", icon: "./assets/USDGLO.png", decimals: 18 },
-            { address: "0xECd78F43750CB373DA5A9788FD583F10EcB5c00C", symbol: "BOBCAT", icon: "./assets/BobCat.png", decimals: 18 },
-            { address: "0xC95e30880d4b2756684Ef2362204fbAc4806095B", symbol: "W8W", icon: "./assets/WithinTheVacuum.png", decimals: 18 },
-            { address: "0x3932EDe1518Db273ef593d84D011C0D8c169143D", symbol: "EBT", icon: "./assets/Eclipse.png", decimals: 18 },
-        ],
         8453: [ // Base: the current home of every Decent app
             { address: "0xD3244Ac3552e983bdf2b9DD5c0FE51410447b778", symbol: "Ommm", icon: "./assets/Ommm.png", decimals: 18 },
             { address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", symbol: "USDC", icon: "./assets/Eth.gif", decimals: 6 },
@@ -46,7 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const tokens = tokenAddressesByNetwork[selectedNetwork] || [];
         console.log("Available Tokens for Selected Network:", tokens);
     
-        dropdown.innerHTML = "<option value=''>Select a token</option>"; // Clear existing options
+        dropdown.innerHTML = tokens.length ? "<option value=''>Select a token</option>" : "<option value=''>Switch to Base</option>";
+        dropdown.dispatchEvent(new Event("change"));
+        if (!tokens.length) return;
     
         // Get user's wallet address
         const provider = new ethers.providers.Web3Provider(window.DecentHead?.getWallet().rawProvider || window.ethereum, 'any');
@@ -80,6 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const option = document.createElement("option");
             option.value = token.address;
             option.textContent = `${token.symbol} (${balance})`;
+            option.dataset.symbol = token.symbol;
             option.dataset.icon = token.icon; // Attach the icon path
             if (decimals !== undefined) option.dataset.decimals = String(decimals);
             dropdown.appendChild(option);
@@ -124,11 +116,14 @@ document.addEventListener("DOMContentLoaded", () => {
         amountInput.type = "text";
         amountInput.inputMode = "decimal";
         amountInput.placeholder = "Token Amount";
+        amountInput.setAttribute("aria-label", "Token amount per recipient");
         tokenDiv.appendChild(amountInput);
 
         // Create Token Dropdown
         const tokenDropdown = document.createElement("select");
         tokenDropdown.classList.add("tokens-dropdown");
+        tokenDropdown.setAttribute("aria-label", "Token");
+        tokenDropdown.innerHTML = "<option value=''>Connect wallet</option>";
         tokenDiv.appendChild(tokenDropdown);
 
         // Populate the dropdown with tokens for the current network
@@ -142,6 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Create Delete Button
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "🗑️";
+        deleteButton.setAttribute("aria-label", "Remove token");
         deleteButton.classList.add("delete-button");
         deleteButton.type = "button";
         deleteButton.addEventListener("click", () => { tokenDiv.remove(); updateTally(); });
@@ -160,7 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
         console.log("✅ Token dropdown detected and loaded.");
         handleTokenSelection(tokensDropdown);
-        tokensDropdown.innerHTML = "<option value=''>Connect wallet to load tokens</option>";
+        tokensDropdown.innerHTML = "<option value=''>Connect wallet</option>";
     }
 
     // Add event listener to the "Add Token" button
@@ -200,7 +196,7 @@ export const updateTally = async () => {
             const decimals = Number(option.dataset.decimals);
             const total = amountToUnits(amount || "0", decimals) * walletCount;
             const item = document.createElement("li");
-            item.textContent = `${option.value}: ${ethers.utils.formatUnits(total.toString(), decimals)} (balance checked before sending)`;
+            item.textContent = `${ethers.utils.formatUnits(total.toString(), decimals)} ${option.dataset.symbol} total`;
             tallyList.append(item);
         }
     } catch (error) {

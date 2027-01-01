@@ -12,6 +12,11 @@ async function harness(t, options = {}) {
         if (!elements.has(id)) elements.set(id, {
             value: "", textContent: "", disabled: false,
             addEventListener(name, handler) { this[name] = handler; },
+            showModal() {
+                calls.push("confirm");
+                this.returnValue = options.confirm === false ? "cancel" : "send";
+                this.close();
+            },
             replaceChildren() {},
             append() {}
         });
@@ -40,13 +45,14 @@ async function harness(t, options = {}) {
             if (selector.includes("wallet")) return [{ value: account }];
             return options.token ? [{
                 querySelector(selector) {
-                    return { value: selector === "select" ? tokenAddress : options.amount ?? "1.234567" };
+                    return selector === "select"
+                        ? { value: tokenAddress, selectedOptions: [{ dataset: { symbol: "USDC" } }] }
+                        : { value: options.amount ?? "1.234567" };
                 }
             }] : [];
         }
     };
     globalThis.window = {
-        confirm() { calls.push("confirm"); return options.confirm !== false; },
         ethereum: {
             async request({ method }) {
                 calls.push(method);
@@ -102,7 +108,7 @@ async function harness(t, options = {}) {
     globalThis.ethers = {
         providers: { Web3Provider: Provider },
         Contract,
-        utils: { getAddress: value => value, formatEther: value => String(value) }
+        utils: { getAddress: value => value, formatEther: value => String(value), formatUnits: value => String(value) }
     };
     globalThis.fetch = async url => {
         calls.push(["abi", String(url)]);

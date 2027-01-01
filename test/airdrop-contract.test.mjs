@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import ganache from 'ganache';
 import { BrowserProvider, ContractFactory, Contract, ZeroAddress } from 'ethers';
 import { compile } from '../scripts/compile.mjs';
+import { prepareAirdrop } from '../scripts/airdrop-plan.mjs';
 
 const artifact = name => JSON.parse(fs.readFileSync(`build/${name}.json`));
 let chain, provider, signers, addrs, airdrop, token, snapshot;
@@ -57,6 +58,31 @@ test('token and native airdrop pass straight through to recipients', async () =>
   assert.equal(await balance(airdrop.target), 0n);
   const names = receipt.logs.map(log => airdrop.interface.parseLog(log)?.name);
   assert.deepEqual(names, ['TokenAirdropSent', 'NativeAirdropSent']);
+});
+
+test('two-token browser plan pays both wallets exactly or rolls back both rows', async () => {
+  const [owner, a, b] = addrs;
+  const second = await deploy('TestToken');
+  const plan = prepareAirdrop({ campaign: 'Pair', wallets: [a, b], nativeAmount: '', tokens: [
+    { address: token.target, decimals: 18, amount: '1.000000000000000001' },
+    { address: second.target, decimals: 6, amount: '2.125001' }
+  ] });
+  for (const [i, asset] of [token, second].entries()) {
+    const { total } = plan.approvals[i];
+    await mined(asset.mint(owner, total));
+    await mined(asset.approve(airdrop.target, total));
+  }
+  const send = () => mined(airdrop.sendAirdrop(plan.wallets, plan.tokenAddresses, plan.tokenAmounts,
+    plan.nativeAmount, plan.campaign, { gasLimit: 1000000 }));
+  await mined(second.configure(true, false));
+  await assert.rejects(send(), /revert/i);
+  for (const recipient of [a, b]) assert.equal(await token.balanceOf(recipient), 0n);
+  await mined(second.configure(false, false));
+  await send();
+  for (const recipient of [a, b]) {
+    assert.equal(await token.balanceOf(recipient), 1000000000000000001n);
+    assert.equal(await second.balanceOf(recipient), 2125001n);
+  }
 });
 
 test('malformed or unfunded airdrops revert atomically', async () => {

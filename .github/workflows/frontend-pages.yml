@@ -22,9 +22,13 @@ jobs:
       - name: Stage frontend assets only
         run: |
           mkdir _site
-          for item in index.html css js scripts data img images assets vendor decent-head.js decent-head.config.js LICENSE NOTICE LICENSES; do
+          for item in index.html styles css js scripts data img images assets vendor decent-head.js decent-head.config.js LICENSE NOTICE LICENSES; do
             if [ -e "$item" ]; then cp -R "$item" _site/; fi
           done
+          test -s _site/styles/general.css
+          test -s _site/styles/components.css
+          test -s _site/assets/umbrella.png
+          test -s _site/assets/umbrella_transparent.png
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

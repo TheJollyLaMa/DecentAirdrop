@@ -44,13 +44,14 @@ async function prepare(provider) {
         .map(input => input.value.trim()).filter(Boolean).map(value => ethers.utils.getAddress(value));
     const tokens = [];
     for (const container of document.querySelectorAll(".token-input-container")) {
-        const tokenAddress = container.querySelector("select").value;
+        const select = container.querySelector("select");
+        const tokenAddress = select.value;
         const amount = container.querySelector("input").value.trim();
         if (!tokenAddress && !amount) continue;
         if (!tokenAddress) throw new Error("Select a token for every entered token amount.");
         const token = new ethers.Contract(ethers.utils.getAddress(tokenAddress), TOKEN_ABI, provider);
         const decimals = await token.decimals();
-        tokens.push({ address: token.address, amount, decimals });
+        tokens.push({ address: token.address, amount, decimals, symbol: select.selectedOptions[0].dataset.symbol });
     }
     const plan = prepareAirdrop({
         campaign: document.getElementById("campaign-name").value,
@@ -58,7 +59,25 @@ async function prepare(provider) {
         nativeAmount: document.getElementById("native-coin-amount").value.trim(),
         tokens
     });
-    return { plan, chainId, network };
+    const totals = plan.approvals.map(({ address, total }, i) =>
+        `${ethers.utils.formatUnits(total, tokens[i].decimals)} ${tokens[i].symbol} total (${tokens[i].amount} each)\n${address}`);
+    return { plan, chainId, network, totals };
+}
+
+// Browser confirm() is suppressed in sandboxed embeds. Only the explicit send button can approve.
+async function review(plan, totals, account) {
+    const dialog = document.getElementById("airdrop-review");
+    document.getElementById("review-plan").textContent = [
+        `Campaign: ${plan.campaign}\nFrom: ${account}`,
+        `${plan.wallets.length} recipients:\n${plan.wallets.join("\n")}`,
+        ...totals,
+        `${ethers.utils.formatEther(plan.totalNative)} ETH total. Wallet approvals and gas are additional.`
+    ].join("\n\n");
+    dialog.returnValue = "";
+    const closed = new Promise(resolve => dialog.addEventListener("close", resolve, { once: true }));
+    dialog.showModal();
+    await closed;
+    return dialog.returnValue === "send";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -75,9 +94,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const raw = session?.rawProvider || window.ethereum;
             if (!raw) throw new Error("An EVM wallet is required to inspect token decimals and the selected chain.");
             const provider = new ethers.providers.Web3Provider(raw, 'any');
-            const { plan, chainId, network } = await prepare(provider);
+            const { plan, chainId, network, totals } = await prepare(provider);
             if (!send) {
-                showStatus(`Prepared only - no approvals or transfers sent. ${network.name}; ${plan.wallets.length} recipients; native total ${ethers.utils.formatEther(plan.totalNative)}; token totals (base units): ${plan.approvals.map(item => `${item.address}: ${item.total}`).join(", ") || "none"}. ${network.address ? "Contract execution and gas are not yet simulated." : "No deployment exists on this network; sending is unavailable."}`);
+                showStatus(`Prepared only - no approvals or transfers sent. ${network.name}; ${plan.wallets.length} recipients; native total ${ethers.utils.formatEther(plan.totalNative)}. ${totals.join("; ")} ${network.address ? "Contract execution and gas are not yet simulated." : "No deployment exists on this network; sending is unavailable."}`);
                 return;
             }
             deployedNetwork(chainId);
@@ -106,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const response = await fetch(new URL("../data/Airdrop.json", import.meta.url));
             if (!response.ok) throw new Error(`Could not load airdrop ABI (${response.status}).`);
             const contract = new ethers.Contract(network.address, await response.json(), signer);
-            if (!window.confirm(`Send on ${network.name} to ${plan.wallets.length} recipients? Native total: ${ethers.utils.formatEther(plan.totalNative)}. Token totals (base units): ${plan.approvals.map(item => `${item.address}: ${item.total}`).join(", ") || "none"}. Wallet approvals and gas are additional. Continue?`)) {
+            if (!await review(plan, totals, account)) {
                 showStatus("Cancelled before approvals or transfers.");
                 return;
             }
