@@ -42,7 +42,7 @@ async function harness(t, options = {}) {
         createElement: () => element("link"),
         addEventListener(name, handler) { ready = handler; },
         querySelectorAll(selector) {
-            if (selector.includes("wallet")) return [{ value: account }];
+            if (selector.includes("wallet")) return (options.recipients ?? [account]).map(value => ({ value }));
             return options.token ? [{
                 querySelector(selector) {
                     return selector === "select"
@@ -53,6 +53,7 @@ async function harness(t, options = {}) {
         }
     };
     globalThis.window = {
+        dispatchEvent() {},
         ethereum: {
             async request({ method }) {
                 calls.push(method);
@@ -105,8 +106,11 @@ async function harness(t, options = {}) {
             };
         }
     }
+    class NameProvider {
+        async resolveName(name) { calls.push(["ens", name]); return options.names?.[name] ?? null; }
+    }
     globalThis.ethers = {
-        providers: { Web3Provider: Provider },
+        providers: { Web3Provider: Provider, StaticJsonRpcProvider: NameProvider },
         Contract,
         utils: { getAddress: value => value, formatEther: value => String(value), formatUnits: value => String(value) }
     };
@@ -198,6 +202,25 @@ test("confirmed send preserves exact ABI amounts and ordered approval/simulation
     assert.deepEqual(transactions[2][1], [[account], [tokenAddress], [["1234567"]], "1", "Synthetic test", { value: "1" }]);
     assert.ok(flow.calls.indexOf("estimate") < flow.calls.indexOf(transactions[2]));
     assert.equal(flow.calls.at(-1), "receipt");
+});
+
+test("ENS recipients are resolved on mainnet before anything reaches Base", async t => {
+    const resolved = `0x${"c".repeat(40)}`;
+    const flow = await harness(t, { recipients: ["decentagency.eth", account], names: { "decentagency.eth": resolved } });
+    await flow.click(true);
+    assert.deepEqual(flow.calls.filter(call => call[0] === "ens"), [["ens", "decentagency.eth"]]);
+    assert.match(flow.status(), /Airdrop confirmed/);
+    const send = flow.calls.find(call => Array.isArray(call) && call[0] === "send");
+    assert.deepEqual(send[1][0], [resolved, account]);
+});
+
+test("an unresolvable ENS name stops before any wallet request and nothing is approved", async t => {
+    const flow = await harness(t, { recipients: ["nobody.eth"], token: true });
+    await flow.click(true);
+    assert.match(flow.status(), /Fix this recipient: nobody\.eth has no wallet address set/);
+    assert.match(flow.status(), /Nothing was approved or sent\./);
+    assert.doesNotMatch(flow.status(), /approvals, if any, may remain/);
+    assert.equal(flow.calls.some(call => Array.isArray(call) && ["approve", "send"].includes(call[0])), false);
 });
 
 test("simulation failure never submits; reverted receipt never reports confirmation", async t => {

@@ -1,16 +1,12 @@
 import { detectChain } from "./helpers.js";
 import { amountToUnits } from "./airdrop-plan.mjs";
+import { BASE_TOKENS } from "./tokens.mjs";
 
 document.addEventListener("DOMContentLoaded", () => {
     const tokensContainer = document.getElementById("tokens-container");
     const addTokenButton = document.getElementById("add-token");
 
-    const tokenAddressesByNetwork = {
-        8453: [ // Base: the current home of every Decent app
-            { address: "0xD3244Ac3552e983bdf2b9DD5c0FE51410447b778", symbol: "Ommm", icon: "./assets/Ommm.png", decimals: 18 },
-            { address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", symbol: "USDC", icon: "./assets/Eth.gif", decimals: 6 },
-        ]
-    };
+    const tokenAddressesByNetwork = { 8453: BASE_TOKENS }; // Base: the current home of every Decent app
 
     const updateTokenDropdown = async (dropdown) => {
         if (!window.DecentHead?.getWallet().snapshot().connected) {

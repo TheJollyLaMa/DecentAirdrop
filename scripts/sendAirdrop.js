@@ -1,6 +1,8 @@
 import { detectChain } from "./helpers.js";
 import { prepareAirdrop } from "./airdrop-plan.mjs";
 import { NETWORKS, deployedNetwork } from "./networks.mjs";
+import { nameBook, resolveRecipients } from "./ens.mjs";
+import { rememberNames, resolveName } from "./ens-client.js";
 
 const contractAddressDisplay = document.getElementById("contract-address-display");
 const statusElement = document.getElementById("status");
@@ -40,8 +42,10 @@ async function prepare(provider) {
     const { chainId } = await provider.getNetwork();
     const network = NETWORKS[chainId];
     if (!network) throw new Error("Unsupported network.");
-    const wallets = Array.from(document.querySelectorAll(".wallet-input-container input"))
-        .map(input => input.value.trim()).filter(Boolean).map(value => ethers.utils.getAddress(value));
+    const recipients = await resolveRecipients(
+        Array.from(document.querySelectorAll(".wallet-input-container input")).map(input => input.value),
+        { resolveName, checksum: ethers.utils.getAddress });
+    const wallets = recipients.map(row => row.address);
     const tokens = [];
     for (const container of document.querySelectorAll(".token-input-container")) {
         const select = container.querySelector("select");
@@ -61,15 +65,27 @@ async function prepare(provider) {
     });
     const totals = plan.approvals.map(({ address, total }, i) =>
         `${ethers.utils.formatUnits(total, tokens[i].decimals)} ${tokens[i].symbol} total (${tokens[i].amount} each)\n${address}`);
-    return { plan, chainId, network, totals };
+    return { plan, chainId, network, totals, recipients };
+}
+
+const recipientLine = row => row.name ? `${row.name} → ${row.address}` : row.address;
+
+// Remember names for the "Dropped to" list and tell the history panel to refresh. Never fails a confirmed send.
+function announceSent(recipients, tx) {
+    try {
+        rememberNames(nameBook(recipients));
+        window.dispatchEvent(new CustomEvent("decentairdrop:sent", { detail: { tx } }));
+    } catch (error) {
+        console.warn("Post-send bookkeeping skipped:", error);
+    }
 }
 
 // Browser confirm() is suppressed in sandboxed embeds. Only the explicit send button can approve.
-async function review(plan, totals, account) {
+async function review(plan, totals, account, recipients) {
     const dialog = document.getElementById("airdrop-review");
     document.getElementById("review-plan").textContent = [
         `Campaign: ${plan.campaign}\nFrom: ${account}`,
-        `${plan.wallets.length} recipients:\n${plan.wallets.join("\n")}`,
+        `${plan.wallets.length} recipients:\n${recipients.map(recipientLine).join("\n")}`,
         ...totals,
         `${ethers.utils.formatEther(plan.totalNative)} ETH total. Wallet approvals and gas are additional.`
     ].join("\n\n");
@@ -89,14 +105,16 @@ document.addEventListener("DOMContentLoaded", () => {
         busy = true;
         sendButton.disabled = prepareButton.disabled = true;
         let submittedHash = null;
+        let approvalRequested = false;
         try {
             const session = window.DecentHead?.getWallet();
             const raw = session?.rawProvider || window.ethereum;
             if (!raw) throw new Error("An EVM wallet is required to inspect token decimals and the selected chain.");
             const provider = new ethers.providers.Web3Provider(raw, 'any');
-            const { plan, chainId, network, totals } = await prepare(provider);
+            const { plan, chainId, network, totals, recipients } = await prepare(provider);
             if (!send) {
-                showStatus(`Prepared only - no approvals or transfers sent. ${network.name}; ${plan.wallets.length} recipients; native total ${ethers.utils.formatEther(plan.totalNative)}. ${totals.join("; ")} ${network.address ? "Contract execution and gas are not yet simulated." : "No deployment exists on this network; sending is unavailable."}`);
+                const names = recipients.filter(row => row.name).map(row => `${row.name} → ${row.address}`);
+                showStatus(`Prepared only - no approvals or transfers sent. ${network.name}; ${plan.wallets.length} recipients${names.length ? ` (${names.join(", ")})` : ""}; native total ${ethers.utils.formatEther(plan.totalNative)}. ${totals.join("; ")} ${network.address ? "Contract execution and gas are not yet simulated." : "No deployment exists on this network; sending is unavailable."}`);
                 return;
             }
             deployedNetwork(chainId);
@@ -125,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const response = await fetch(new URL("../data/Airdrop.json", import.meta.url));
             if (!response.ok) throw new Error(`Could not load airdrop ABI (${response.status}).`);
             const contract = new ethers.Contract(network.address, await response.json(), signer);
-            if (!await review(plan, totals, account)) {
+            if (!await review(plan, totals, account, recipients)) {
                 showStatus("Cancelled before approvals or transfers.");
                 return;
             }
@@ -134,6 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const token = new ethers.Contract(item.address, TOKEN_ABI, signer);
                 if ((await token.allowance(account, network.address)).lt(item.total)) {
                     showStatus(`Awaiting token approval for ${item.address}. An approval is not an airdrop.`);
+                    approvalRequested = true;
                     if (!(await token.allowance(account, network.address)).isZero()) {
                         await assertWallet();
                         await (await token.approve(network.address, 0)).wait();
@@ -154,9 +173,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const receipt = await tx.wait();
             if (receipt.status !== 1) throw new Error("Transaction reverted.");
             showStatus(`Airdrop confirmed: ${network.explorer}tx/${receipt.transactionHash}`);
+            announceSent(recipients, receipt.transactionHash);
         } catch (error) {
             console.error("Airdrop preparation or sending failed:", error);
-            showStatus(`${submittedHash ? `Transaction ${submittedHash} was submitted; check its receipt before retrying. ` : ""}Airdrop not confirmed: ${error.message}. Earlier token approvals, if any, may remain; review wallet allowances.`);
+            showStatus(`${submittedHash ? `Transaction ${submittedHash} was submitted; check its receipt before retrying. ` : ""}Airdrop not confirmed: ${error.message}.${approvalRequested ? " Earlier token approvals, if any, may remain; review wallet allowances." : submittedHash ? "" : " Nothing was approved or sent."}`);
         } finally {
             busy = false;
             sendButton.disabled = prepareButton.disabled = false;

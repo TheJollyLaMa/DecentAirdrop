@@ -23,8 +23,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./assets/umbrella_transparent.png" type="image/png">
   <title>Decent Airdrop</title>
-  <link rel="stylesheet" href="styles/general.css?v=neon">
-  <link rel="stylesheet" href="styles/components.css?v=neon">
+  <link rel="stylesheet" href="styles/general.css?v=neon-2">
+  <link rel="stylesheet" href="styles/components.css?v=neon-2">
 </head>
 <body>
   <decent-header></decent-header>
@@ -56,11 +56,18 @@
 
   <!-- Scrollable Content -->
   <div class="scrollable-content">
+   <div class="layout">
     <div class="container">
         <div id="chain-icon-wrapper">
             <img id="chain-icon" src="./assets/umbrella_transparent.png" alt="" />
         </div>
 
+        <div class="tabs" role="tablist" aria-label="Airdrop sections">
+            <button type="button" role="tab" id="tab-send" data-tab="send" aria-controls="panel-send" aria-selected="true">🌂 Send</button>
+            <button type="button" role="tab" id="tab-admin" data-tab="admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1">⚙ Admin</button>
+        </div>
+
+        <div id="panel-send" class="panel" role="tabpanel" aria-labelledby="tab-send">
         <form id="airdrop-form">
             <h1>Airdrop on Base</h1>
             <p class="per-wallet">Amounts per wallet · ETH optional</p>
@@ -90,7 +97,7 @@
             <!-- Wallet Inputs -->
             <div id="wallets-container">
                 <div class="wallet-input-container">
-                    <input type="text" placeholder="Enter Wallet Address" aria-label="Recipient wallet" />
+                    <input type="text" placeholder="0x wallet or ENS name" aria-label="Recipient wallet or ENS name" autocomplete="off" spellcheck="false" />
                     <button type="button" class="delete-button" aria-label="Remove wallet">🗑️</button>
                 </div>
             </div>
@@ -123,15 +130,32 @@
         </form>
 
         <p id="status" role="status" aria-live="polite"></p>
-    
+        </div>
+
+        <div id="panel-admin" class="panel" role="tabpanel" aria-labelledby="tab-admin" hidden>
+            <div class="panel-head">
+                <h1>Your airdrops</h1>
+                <button type="button" id="history-refresh" class="small-button" aria-label="Refresh history">↻</button>
+            </div>
+            <p id="history-note" class="note" role="status" aria-live="polite">Connect your wallet to see your airdrop history.</p>
+            <div id="history-list" class="drop-list"></div>
+
+            <section id="agency-section" class="agency" hidden>
+                <h2>🌐 All airdrops · Decent Agency</h2>
+                <p class="note">Every airdrop ever sent through the contract, from every wallet. It is public chain data shown to the Agency wallet.</p>
+                <p id="agency-totals" class="chips"></p>
+                <div id="agency-list" class="drop-list"></div>
+            </section>
+        </div>
     </div>
 
-    <!-- Airdrop Events -->
-    <section id="airdrop-events-section">
-        <h2>📜 Airdrop Event Timeline</h2>
-        <div id="airdrop-events"></div>
-    </section>
-
+    <aside id="rail" class="rail" aria-labelledby="rail-title">
+        <h2 id="rail-title">🎯 Dropped to</h2>
+        <p id="rail-note" class="note">Connect your wallet to see who you have dropped to.</p>
+        <div id="rail-actions"></div>
+        <ul id="rail-list"></ul>
+    </aside>
+   </div>
   </div>
 
     <dialog id="airdrop-review" aria-labelledby="review-title">
@@ -149,6 +173,5 @@
     <script type="module" src="scripts/walletList.js"></script>
     <script type="module" src="scripts/nativeCurrency.js"></script>
     <script type="module" src="scripts/sendAirdrop.js"></script>
-    <script type="module" src="scripts/airdropEvents.js"></script>
   </body>
 </html>

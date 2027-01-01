@@ -38,6 +38,10 @@ Use preparation and review before considering a distribution. Wallet integration
 ✅ **Exact Amounts** – Decimal strings, actual token decimals and integer totals; no floating-point transfer amounts
 ✅ **Custom Token & Native Coin Support** – Airdrop **ERC-20 tokens (Ommm, USDC) or ETH on Base**  
 ✅ **MetaMask Integration** – Easily connect and execute transactions  
+✅ **ENS recipients** – Type `name.eth` instead of `0x…`; names resolve on Ethereum mainnet (read-only) and the review shows `name → address`
+✅ **Automatic reconnect** – A wallet that already approved this site (or the Canopy page embedding it) reconnects silently; no pop-up is ever triggered on load. Disconnecting stops it until you connect again
+✅ **Airdrop history** – The Admin tab lists this wallet's airdrops; the right rail lists every wallet or ENS name it has dropped to, with one-press re-add
+✅ **Agency view** – The contract owner and the wallet behind `decentagency.eth` also see every airdrop ever sent through the contract
 ✅ **Read-Only Preparation** – No wallet connection request, approvals or transfers from the prepare button
 
 ---
@@ -104,6 +108,16 @@ those are separate transactions. Simulation/gas estimation follows approvals.
 A failed/cancelled send can leave earlier approvals in place: inspect and revoke
 allowances as needed. Gas is additional. Fee-on-transfer/rebasing tokens and
 nonstandard contracts require separate compatibility testing.
+
+**History.** `data/airdrop-history.json` is a committed snapshot of every
+`NativeAirdropSent` / `TokenAirdropSent` event up to its `toBlock`. Public Base RPCs cannot
+serve old `eth_getLogs` ranges, so the browser loads the snapshot and scans only the blocks after
+it (the wallet's provider first, then public RPCs), caching settled blocks in
+`localStorage`. The Agency view is read-only public data; it grants no contract authority.
+Refresh the snapshot with an archive-capable RPC you control:
+`BASE_RPC_URL=<your archive RPC> node scripts/build-airdrop-history.mjs`
+(or `--logs events.json --to-block N` with logs fetched elsewhere).
+ENS names are stored next to the addresses you sent to, in this browser only.
 
 **Base contract:** `contracts/DecentAirdropV1.sol` (source in this repo) is a pass-through
 airdrop with the same `sendAirdrop` ABI and events the app already used. Tokens move
@@ -209,8 +223,9 @@ send refusal, rejection/connect/account/network/disconnect, isolated ethers-v5,
 provider unconfigured/HTTP401/network/Pinata-ready/Kubo-ready, unavailable IPFS
 host actions before and after verification, no upload/pin/sign/switch request,
 custom About keyboard open/Tab/Escape/focus and dialog bounds. Token/balance
-loads now wait for an explicit header session; disconnect clears stale network,
-token, summary and timeline displays. Changed-session token responses are
+loads now wait for a connected header session (silently reused when the wallet already
+approved this site); disconnect clears stale network,
+token, summary and history displays. Changed-session token responses are
 discarded. No automatic approval or transfer was introduced.
 
 Run `npm test` and
