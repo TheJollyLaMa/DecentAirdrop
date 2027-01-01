@@ -114,8 +114,11 @@ nonstandard contracts require separate compatibility testing.
 serve old `eth_getLogs` ranges, so the browser loads the snapshot and scans only the blocks after
 it (the wallet's provider first, then public RPCs), caching settled blocks in
 `localStorage`. The Agency view is read-only public data; it grants no contract authority.
-Refresh the snapshot with an archive-capable RPC you control:
-`BASE_RPC_URL=<your archive RPC> node scripts/build-airdrop-history.mjs`
+The **Refresh airdrop history** workflow (daily, or run it by hand) continues the snapshot from
+its `toBlock` with public RPCs, commits it when airdrops or roughly two days of blocks are new,
+and redeploys Pages. Locally: `node scripts/build-airdrop-history.mjs` (set `BASE_RPC_URL` to
+use your own RPC). A rebuild from the deploy block needs an archive-capable RPC:
+`BASE_RPC_URL=<your archive RPC> node scripts/build-airdrop-history.mjs --full`
 (or `--logs events.json --to-block N` with logs fetched elsewhere).
 ENS names are stored next to the addresses you sent to, in this browser only.
 

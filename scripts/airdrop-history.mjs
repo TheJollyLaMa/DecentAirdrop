@@ -60,6 +60,17 @@ export function mergeEvents(...lists) {
     return [...seen.values()].sort((a, b) => a.block - b.block || a.logIndex - b.logIndex);
 }
 
+// Where a snapshot rebuild starts: right after a matching previous snapshot, or at the deploy block.
+// Public RPCs only serve recent logs, so continuing from the last snapshot keeps refreshes archive-free.
+export function refreshStart(previous, deployment, { full = false } = {}) {
+    const matches = !full && previous?.format === "decent-airdrop-history-v1" && previous.chainId === deployment.chainId
+        && sameAddress(previous.contract, deployment.address) && previous.fromBlock === deployment.blockNumber
+        && Number.isSafeInteger(previous.toBlock) && Array.isArray(previous.events);
+    return matches
+        ? { from: previous.toBlock + 1, events: previous.events }
+        : { from: deployment.blockNumber, events: [] };
+}
+
 export async function scanLogs({ getLogs, decode, from, to, span = 49000, concurrency = 4, onProgress }) {
     if (to < from) return [];
     const ranges = blockRanges(from, to, span);

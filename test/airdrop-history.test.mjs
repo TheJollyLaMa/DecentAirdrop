@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  agencyTotals, airdropsFrom, blockRanges, groupAirdrops, isAgencyWallet, mergeEvents, readCache, recipientBook, splitGetLogs, writeCache
+  agencyTotals, airdropsFrom, blockRanges, groupAirdrops, isAgencyWallet, mergeEvents, readCache, recipientBook, refreshStart, splitGetLogs, writeCache
 } from '../scripts/airdrop-history.mjs';
 
 const A = '0x' + 'a'.repeat(40);
@@ -87,4 +87,14 @@ test('history cache round-trips and ignores corrupt or blocked storage', () => {
   assert.equal(readCache(storage, 'bad'), null);
   assert.equal(readCache(undefined, 'k'), null);
   assert.doesNotThrow(() => writeCache({ setItem() { throw new Error('quota'); } }, 'k', {}));
+});
+
+test('snapshot refreshes continue after a matching snapshot and restart otherwise', () => {
+  const deployment = { chainId: 8453, address: A, blockNumber: 100 };
+  const previous = { format: 'decent-airdrop-history-v1', chainId: 8453, contract: A.toUpperCase().replace('0X', '0x'), fromBlock: 100, toBlock: 500, events: [native('0x1', 200, A, [B], '1')] };
+  assert.deepEqual(refreshStart(previous, deployment), { from: 501, events: previous.events });
+  assert.deepEqual(refreshStart({ ...previous, contract: B }, deployment), { from: 100, events: [] });
+  assert.deepEqual(refreshStart({ ...previous, fromBlock: 300 }, deployment), { from: 100, events: [] });
+  assert.deepEqual(refreshStart(previous, deployment, { full: true }), { from: 100, events: [] });
+  assert.deepEqual(refreshStart(null, deployment), { from: 100, events: [] });
 });
