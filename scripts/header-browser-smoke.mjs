@@ -74,7 +74,7 @@ try {
     });
     await page.addInitScript(() => {
       const handlers = new Map(), requests = [];
-      let chain = '0xa', accounts = ['0x' + '1'.repeat(40)];
+      let chain = '0xa', accounts = ['0x' + '1'.repeat(40)], authorized = false;
       window.walletTest = { requests, reject: true, emit(name, value) {
         if (name === 'chainChanged') chain = value;
         if (name === 'accountsChanged') accounts = value;
@@ -85,10 +85,12 @@ try {
           requests.push(method);
           if (method === 'eth_requestAccounts') {
             if (window.walletTest.reject) throw Object.assign(new Error('Rejected by user'), { code: 4001 });
+            authorized = true;
             return accounts;
           }
           if (method === 'eth_chainId') return chain;
-          if (method === 'eth_accounts') return accounts;
+          // Like a real wallet, eth_accounts stays empty until the site is authorised.
+          if (method === 'eth_accounts') return authorized ? accounts : [];
           if (method === 'eth_getCode') return '0x';
           throw new Error('Synthetic wallet operation unavailable: ' + method);
         },
@@ -119,7 +121,7 @@ try {
     }
     const header = page.locator('decent-header');
     await header.getByRole('button', { name: 'Connect wallet', exact: true }).waitFor();
-    assert.deepEqual(await page.evaluate(() => walletTest.requests), [], 'mount performs no wallet RPC');
+    assert.deepEqual(await page.evaluate(() => walletTest.requests.filter(method => method !== 'eth_accounts')), [], 'mount only reads already-authorised accounts silently');
     assert.deepEqual(probes, [], 'mount does not contact providers');
     assert.equal(await page.evaluate(() => DecentHead.getIpfs().snapshot().connection.state), 'unverified');
     await page.locator('#campaign-name').fill('Synthetic header acceptance');

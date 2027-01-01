@@ -20,7 +20,7 @@ form input, form select {
     border-radius: 20px;
     box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
     box-sizing: border-box;
-    width: min(440px, 100%);
+    width: min(760px, 100%);
     overflow-wrap: anywhere;
     text-align: center;
     color: #fff;
@@ -404,59 +404,142 @@ button:disabled { opacity: .65; cursor: wait; }
     color: #eeff00;
 }
 
-#airdrop-events-section {
-    margin: 32px auto;
-    max-width: 720px;
-    overflow-wrap: anywhere;
-    padding: 20px;
-    background: rgba(0, 0, 0, 0.8);
-    border-radius: 15px;
-    box-shadow: 0 0 10px cyan;
-    text-align: center;
+/* Layout: the send panel, then a right rail of everyone you have dropped to */
+.layout {
+    display: grid;
+    gap: 24px;
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+@media (min-width: 1120px) {
+    .layout { max-width: 1180px; grid-template-columns: minmax(0, 760px) minmax(280px, 360px); }
+    .rail { margin-top: 58px; position: sticky; top: 12px; }
+}
+
+.container { font-size: 17px; }
+.container form input, .container form select { padding: 14px 16px; font-size: 17px; border-radius: 12px; }
+.container #native-coin-amount { padding: 14px 16px; font-size: 17px; border-radius: 12px; }
+.container .token-icon, .container .dropdown-icon { width: 30px; height: 30px; }
+.container .native-coin-icon { width: 38px; height: 38px; }
+.container .native-coin-display { width: min(100%, 440px); }
+.container button { font-size: 17px; }
+.container #prepare-airdrop, .container #send-airdrop { padding: 16px 28px; }
+
+.tabs { display: flex; gap: 8px; justify-content: center; margin: 22px 0 4px; }
+.tabs [role="tab"] {
+    margin: 0;
+    padding: 10px 22px;
+    background: #152632;
     color: #fff;
+    border: 1px solid #36f4ff99;
+    box-shadow: none;
+}
+.tabs [role="tab"][aria-selected="true"] { background: #00ffff; color: #000; box-shadow: 0 0 14px #00ffff99; }
+.tabs [role="tab"]:hover { background: #ff00ff; color: #000; }
+.panel { width: 100%; text-align: left; }
+.panel[hidden], #agency-section[hidden] { display: none; }
+#panel-send { text-align: center; }
+.panel h1, .panel h2 { margin: 14px 0 6px; color: #00ffff; text-shadow: 0 0 10px #ff00ff; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.note, .empty, .chips { font: 15px/1.5 system-ui, sans-serif; color: #c9fffb; margin: 0 0 12px; }
+.note[data-state="bad"] { color: #ffd27a; }
+.note[data-state="busy"]::before { content: "⏳ "; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span, .drop-facts span {
+    padding: 4px 12px;
+    border: 1px solid #36f4ff88;
+    border-radius: 999px;
+    background: #ffffff14;
 }
 
-.event-card {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid #ffff00;
-    padding: 15px;
-    border-radius: 10px;
-    margin-bottom: 20px;
-    box-shadow: 0 0 10px rgba(255, 255, 0, 0.8);
+.drop-list { display: grid; gap: 14px; }
+.drop-card {
+    padding: 16px 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid #ffef82;
+    border-radius: 14px;
+    box-shadow: 0 0 12px #ffef8255;
+    font: 15px/1.5 system-ui, sans-serif;
 }
+.drop-card header, .drop-card footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.drop-card strong { font-size: 18px; color: #fff; }
+.drop-time { color: #c9fffb; }
+.drop-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.drop-sender { margin: 0 0 8px; }
+.empty { padding: 18px; text-align: center; border: 1px dashed #36f4ff88; border-radius: 14px; }
+.agency { margin-top: 28px; padding-top: 8px; border-top: 1px solid #ff39f088; }
 
-.event-content {
-    font-size: 16px;
-    color: #ffffff;
+.small-button {
+    margin: 0;
+    padding: 8px 16px;
+    font: 15px system-ui, sans-serif;
+    font-weight: 700;
+    background: #152632;
+    color: #fff;
+    border: 1px solid #36f4ff99;
+    box-shadow: none;
 }
+.small-button:hover { background: #ff00ff; color: #000; }
 
-.event-card a {
-    color: cyan;
-    font-weight: bold;
+/* Links never use the browser's default blue underline */
+.neon-link {
+    color: #7df9ff;
+    font-weight: 700;
     text-decoration: none;
+    border-bottom: 1px solid #7df9ff88;
+    overflow-wrap: anywhere;
+}
+.neon-link:hover { color: #fff36b; border-bottom-color: #fff36b; }
+.who-address { display: inline-flex; align-items: center; gap: 4px; }
+.breathe-row { display: inline-flex; gap: 2px; }
+.breathe { width: 16px; height: 16px; border-radius: 50%; }
+
+.rail {
+    padding: 18px;
+    background: rgba(0, 0, 0, 0.9);
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+    color: #fff;
+    box-sizing: border-box;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+}
+.rail h2 { margin: 0 0 6px; font-size: 20px; color: #00ffff; text-shadow: 0 0 10px #ff00ff; }
+#rail-actions { margin-bottom: 10px; }
+#rail-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rail-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid #36f4ff55;
+    border-radius: 12px;
+    font: 15px/1.4 system-ui, sans-serif;
+}
+.rail-item small { display: block; color: #c9fffb; }
+.rail-add {
+    flex: none;
+    margin: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 22px;
+    line-height: 1;
 }
 
-.event-card a:hover {
-    color: #ff0;
-}
+/* Inline ENS resolution under a recipient row */
+.wallet-input-container { flex-wrap: wrap; }
+.resolve-note { flex: 0 0 100%; order: 3; text-align: left; font: 14px/1.4 system-ui, sans-serif; color: #c9fffb; min-height: 0; }
+.resolve-note:empty { display: none; }
+.resolve-note[data-state="ok"] { color: #8cffb4; }
+.resolve-note[data-state="bad"] { color: #ffd27a; }
 
-.timeline-connector {
-    text-align: center;
-    font-size: 24px;
-    margin: 10px 0;
-}
-
-.timeline-icon {
-    width: 30px;
-    height: 30px;
-    animation: spin 10s linear infinite;
-}
-
-@keyframes spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+@media (max-width: 460px) {
+    .tabs [role="tab"] { padding: 10px 16px; }
+    .container .native-coin-display { width: 100%; }
 }

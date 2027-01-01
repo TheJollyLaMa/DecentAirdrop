@@ -5,6 +5,7 @@ import ganache from 'ganache';
 import { BrowserProvider, ContractFactory, Contract, ZeroAddress } from 'ethers';
 import { compile } from '../scripts/compile.mjs';
 import { prepareAirdrop } from '../scripts/airdrop-plan.mjs';
+import { agencyTotals, airdropsFrom, groupAirdrops, recipientBook, scanLogs } from '../scripts/airdrop-history.mjs';
 
 const artifact = name => JSON.parse(fs.readFileSync(`build/${name}.json`));
 let chain, provider, signers, addrs, airdrop, token, snapshot;
@@ -118,4 +119,23 @@ test('owner-only prototype recovery and ownership transfer', async () => {
   await assert.rejects(() => airdrop.connect(signers[1]).transferOwnership(addrs[1]));
   await mined(airdrop.transferOwnership(addrs[1]));
   assert.equal(await airdrop.owner(), addrs[1]);
+});
+
+test('real contract logs become the history, recipient book and agency totals the UI shows', async () => {
+  const [owner, a, b] = addrs;
+  const head = await provider.getBlockNumber();
+  await mined(airdrop.sendAirdrop([a, b], [token.target], [[30n, 70n]], 5n, 'Base launch', { value: 10n }));
+  await mined(airdrop.sendAirdrop([a], [], [], 7n, 'Thanks', { value: 7n }));
+  const decode = log => { const parsed = airdrop.interface.parseLog(log); return parsed && { name: parsed.name, args: parsed.args }; };
+  const getLogs = (from, to) => provider.getLogs({ address: airdrop.target, fromBlock: from, toBlock: to });
+  const events = await scanLogs({ getLogs, decode, from: head + 1, to: await provider.getBlockNumber(), span: 1 });
+  const drops = groupAirdrops(events);
+  assert.deepEqual(drops.map(drop => drop.campaign), ['Thanks', 'Base launch']);
+  const launch = drops[1];
+  assert.deepEqual(launch.native, { each: '5', total: '10' });
+  assert.equal(launch.tokens[0].token, token.target.toLowerCase());
+  assert.deepEqual(launch.tokens[0].amounts, ['30', '70']);
+  assert.deepEqual(airdropsFrom(drops, owner).length, 2);
+  assert.deepEqual(recipientBook(airdropsFrom(drops, owner)).map(row => [row.address, row.drops]), [[a.toLowerCase(), 2], [b.toLowerCase(), 1]]);
+  assert.equal(agencyTotals(drops).airdrops, 2);
 });
