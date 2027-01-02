@@ -16,7 +16,7 @@ test('pinned native header, license and receiver privacy gates', async () => {
   assert.equal(provenance.commit, '767d80de43c00576516d18eb82b35020bf2c2cd3');
   assert.equal(provenance.version, '2.1.0');
   for (const file of provenance.manifest) assert.ok((await readFile(new URL(file, vendor))).length);
-  const adapted = new Set(['js/wallet.js', 'js/components/Header/WalletConnect.js', 'js/components/Header/IPFSControls.js', 'js/components/Header/IPFSStatus.js', 'css/decent-head.css']);
+  const adapted = new Set(['js/wallet.js', 'js/config.js', 'js/components/Header/AppTitle.js', 'js/components/Header/WalletConnect.js', 'js/components/Header/IPFSControls.js', 'js/components/Header/IPFSStatus.js', 'css/decent-head.css']);
   for (const file of provenance.manifest.filter(file => !adapted.has(file))) {
     assert.equal(createHash('sha256').update(await readFile(new URL(file, vendor))).digest('hex'), provenance.upstreamSha256[file], file);
   }

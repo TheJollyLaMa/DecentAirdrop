@@ -7,6 +7,7 @@ export const defaults = {
   providers: { default: 'pinata', pinata: { uploadUrl: 'https://api.pinata.cloud/pinning/pinFileToIPFS' },
     local: { apiUrl: 'http://127.0.0.1:5001' }, gateway: 'https://ipfs.io/ipfs/', ucanAuth: null },
   about: { title: 'About DecentHead', summary: 'The customizable web3 head for Decent dapps.', steps: [] },
+  captions: { ipfs: true, wallet: true },
   links: [], relatedDapps: [], supporterDnft: null,
 };
 const plain = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;

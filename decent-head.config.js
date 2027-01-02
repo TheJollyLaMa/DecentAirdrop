@@ -1,5 +1,6 @@
 window.DECENT_CONFIG = {
-  version: '2.1.0', appName: 'Decent Airdrop', subtitle: 'ERC-20s + ETH · Base',
+  version: '2.1.0', appName: 'Decent Airdrop', subtitle: '',
+  captions: { ipfs: false, wallet: false },
   chain: null, ens: { enabled: false },
   art: { titleIcon: './assets/umbrella_transparent.png', titleEnds: ['', ''] },
   theme: { accent: '#36f4ff', 'accent-2': '#ff39f0', 'bg-1': '#02040b', 'bg-2': '#07151c', 'bg-3': '#150921' },
