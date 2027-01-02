@@ -45,6 +45,7 @@ try {
     const probes = [];
     let probeMode = 'unauthorized';
     page.on('pageerror', error => errors.push(error.message));
+    page.on('dialog', dialog => { errors.push(`unexpected ${dialog.type()} dialog`); dialog.dismiss(); });
     await page.route('**/*', route => {
       if (new URL(route.request().url()).origin === base) return route.continue();
       if (route.request().url() === 'https://api.pinata.cloud/data/testAuthentication') {
@@ -178,7 +179,12 @@ try {
     await about.waitFor();
     await about.getByRole('heading', { name: 'About DecentAirdrop', exact: true }).waitFor();
     await about.getByText(/Ommm, USDC and optional ETH/).waitFor();
-    await about.locator('summary').filter({ hasText: 'Review, approvals and receipts' }).click();
+    assert.equal(await about.locator('details, summary').count(), 0, 'About uses steps, never dropdowns');
+    assert.equal(await about.locator('ol.about-steps > li').count(), 4);
+    await about.getByRole('img', { name: 'Supporter token coming soon', exact: true }).waitFor();
+    assert.equal(await about.locator('[data-token]').count(), 0);
+    assert.equal(await about.getByRole('link', { name: /Follow along/ }).getAttribute('href'), 'https://github.com/TheJollyLaMa/DecentAirdrop/issues/11');
+    await about.getByRole('button', { name: 'More about Send on Base', exact: true }).click();
     await about.getByText(/earlier approvals can remain/).waitFor();
     const aboutBox = await about.boundingBox();
     assert.ok(aboutBox.x >= 0 && aboutBox.x + aboutBox.width <= 375, JSON.stringify(aboutBox));
@@ -260,7 +266,7 @@ try {
     assert.deepEqual(errors, []);
     assert.equal(await page.evaluate(() => walletTest.requests.some(method => /sendTransaction|sign|switch|addEthereum/i.test(method))), false);
     assert.deepEqual(external.filter(url => !/ethers\.(esm|umd)\.min\.js$/.test(url)), [], 'no upload, pin, reward or other external operation');
-    console.log(`PASS ${repo}/${entry}: 375px wallet lifecycle, v5 isolation, explicit provider unconfigured/401/network/Pinata-ready/Kubo-ready without uploads, About Escape/focus; legacy resources mocked/blocked (${external.length})`);
+    console.log(`PASS ${repo}/${entry}: 375px wallet lifecycle, v5 isolation, explicit provider unconfigured/401/network/Pinata-ready/Kubo-ready without uploads, About steps/coming-soon Supporter slot/Escape/focus; legacy resources mocked/blocked (${external.length})`);
     await page.close();
   }
 } finally {

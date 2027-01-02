@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 
 const root = new URL('../', import.meta.url);
-const vendor = new URL('vendor/decent-head/2.0.0/', root);
+const vendor = new URL('vendor/decent-head/2.1.0/', root);
 globalThis.window = new EventTarget();
 globalThis.DECENT_CONFIG = { chain: null, ens: { enabled: false } };
 const { WalletSession, loadEthers } = await import(new URL('js/wallet.js', vendor));
@@ -13,13 +13,13 @@ const { IPFSSession } = await import(new URL('js/ipfs.js', vendor));
 
 test('pinned native header, license and receiver privacy gates', async () => {
   const provenance = JSON.parse(await readFile(new URL('provenance.json', vendor)));
-  assert.equal(provenance.commit, '00691c4fe93fd280f5aec780bdc4fac651bfcdb1');
+  assert.equal(provenance.commit, '767d80de43c00576516d18eb82b35020bf2c2cd3');
+  assert.equal(provenance.version, '2.1.0');
   for (const file of provenance.manifest) assert.ok((await readFile(new URL(file, vendor))).length);
-  const adapted = new Set(['js/wallet.js', 'js/ipfs.js', 'js/components/Header/WalletConnect.js', 'js/components/Header/IPFSControls.js', 'js/components/Header/IPFSStatus.js', 'css/decent-head.css']);
+  const adapted = new Set(['js/wallet.js', 'js/components/Header/WalletConnect.js', 'js/components/Header/IPFSControls.js', 'js/components/Header/IPFSStatus.js', 'css/decent-head.css']);
   for (const file of provenance.manifest.filter(file => !adapted.has(file))) {
     assert.equal(createHash('sha256').update(await readFile(new URL(file, vendor))).digest('hex'), provenance.upstreamSha256[file], file);
   }
-  assert.equal(createHash('sha256').update(await readFile(new URL('js/ipfs.js', vendor))).digest('hex'), provenance.sharedProbe.sha256['js/ipfs.js']);
   const umd = await readFile(new URL('js/vendor/ethers.umd.min.js', vendor), 'utf8');
   const wrapper = await readFile(new URL('js/vendor/ethers-v6.mjs', vendor), 'utf8');
   assert.equal(wrapper, `const exports = {}; const module = { exports };\n${umd}\nexport default module.exports;\n`);
@@ -30,7 +30,10 @@ test('pinned native header, license and receiver privacy gates', async () => {
   assert.equal(config.ens.enabled, false);
   assert.ok(config.about.summary.length > 20);
   assert.equal(config.data, undefined);
-  assert.equal(config.supporterDnft, undefined);
+  assert.deepEqual({ ...config.supporterDnft }, { trackUrl: 'https://github.com/TheJollyLaMa/DecentAirdrop/issues/11' });
+  assert.equal(config.about.sections, undefined);
+  assert.ok(config.about.steps.length >= 3 && config.about.steps.length <= 5);
+  for (const step of config.about.steps) assert.ok(step.icon && step.title && step.body.length <= 80, step.title);
   const status = await config.ipfsAdapter.getStatus();
   assert.equal(status.backup.state, 'unavailable');
   const controls = await readFile(new URL('js/components/Header/IPFSControls.js', vendor), 'utf8');
@@ -39,7 +42,7 @@ test('pinned native header, license and receiver privacy gates', async () => {
   const sharedControls = controls
     .replace("    root.getElementById('community-settings').hidden = true;\n", '')
     .replace("    root.getElementById('pin').disabled = true;\n", '');
-  assert.equal(createHash('sha256').update(sharedControls).digest('hex'), provenance.sharedProbe.sha256['js/components/Header/IPFSControls.js']);
+  assert.equal(createHash('sha256').update(sharedControls).digest('hex'), provenance.upstreamSha256['js/components/Header/IPFSControls.js']);
 });
 
 test('click-only shared wallet observes networks, rejects and cleans account/disconnect listeners; ethers v5 untouched', async () => {
