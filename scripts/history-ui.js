@@ -6,7 +6,7 @@ import { NETWORKS } from "./networks.mjs";
 const BASE = 8453;
 const PAGE = 25;
 const EXPLORER = NETWORKS[BASE].explorer;
-const BREATHE = "./vendor/decent-head/2.0.0/img/Ens_Eth_Breathe-still.png";
+const BREATHE = "./vendor/decent-head/2.1.0/img/Ens_Eth_Breathe-still.png";
 const $ = id => document.getElementById(id);
 let generation = 0;
 let wallet = { account: null, chainId: null, raw: null };

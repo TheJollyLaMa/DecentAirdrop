@@ -10,6 +10,7 @@
 <div align="center">
     <h1>Decent Airdrop DApp</h1>
     <h3>Effortless & Decentralized Airdrops on Base</h3>
+    <p><a href="https://thejollylama.github.io/DecentAirdrop/"><strong>🪂 Open the app</strong></a></p>
 </div>
 
 <div align="center">
@@ -158,7 +159,7 @@ We **welcome contributions!** If you’d like to add features or improve the pro
 
 ## 📞 **Contact**
 📩 **Email:** [decentairdrop@protonmail.com](mailto:decentairdrop@protonmail.com)  
-🌐 **Website:** [Coming Soon 🚀]  
+🌐 **Website:** [thejollylama.github.io/DecentAirdrop](https://thejollylama.github.io/DecentAirdrop/)
 
 ---
 
@@ -183,23 +184,30 @@ recipient/network review again. Existing prepare-only mode, unsupported/
 undeployed-network gates, bytecode/balance/allowance checks and simulation/
 confirmed-receipt semantics remain intact; no chain is guessed.
 
-Reuse/adapt: DecentHead `00691c4fe93fd280f5aec780bdc4fac651bfcdb1`
+Reuse/adapt: DecentHead 2.1.0 (`767d80de43c00576516d18eb82b35020bf2c2cd3`)
 `js/main.js:DecentHead`, `js/wallet.js:WalletSession`, `Header.js`,
 `Header/{WalletConnect,IPFSControls,IPFSStatus,AboutModal}.js`, with the exact
 `docs/ADOPTING.md` manifest and LICENSE/NOTICE/artwork/ethers attribution in
-`vendor/decent-head/2.0.0`. `provenance.json` records adaptations.
+`vendor/decent-head/2.1.0`. `provenance.json` records adaptations.
 Important incompatibility: the existing browser ethers v5 remains untouched;
 header v6 runs through module-local CommonJS exports wrapping unchanged donor
 UMD bytes. Nullable chain guards observe rather than switch; CSS clips animated
 horizontal orbit paint at 375px.
 
-Explicit connectivity uses **uncommitted** shared
-`_wt/header-provider-connect` work based on that donor commit:
-`IPFSSession.verifyConnection()` and `IPFSControls`' verify-provider handler.
+Explicit connectivity (`IPFSSession.verifyConnection()` and the
+verify-provider control) is now upstream in 2.1.0.
 Selection/credentials are not a verified connection; authentication/version
 readiness is not recipient-list backup, upload permission, retention or rewards.
 All app backup/replication/reward capabilities and generic upload/pinning
 controls remain unavailable. Credentials stay header-session only.
+
+**About and Supporter token.** The About modal walks through four illustrated
+steps (ⓘ for details, no dropdowns). DecentAirdrop has no Supporter token yet
+([#11](https://github.com/TheJollyLaMa/DecentAirdrop/issues/11)), so its header
+shows a "Supporter token coming soon" slot. Once the token is listed on
+DecentSupporterListings, set
+`supporterDnft: { tokenId: '…', listingId: '…' }` in `decent-head.config.js`;
+the About then shows the token and a one-press Buy 1 in USDC on Base.
 Canopy curated leads and relevant receiving worktrees/issues/PRs were inspected
 read-only; guarded saved send-flow work was integrated rather than reset.
 

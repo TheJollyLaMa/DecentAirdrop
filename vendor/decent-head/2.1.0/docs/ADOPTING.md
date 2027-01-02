@@ -1,12 +1,15 @@
-# Adopting DecentHead 2.0.0
+# Adopting DecentHead 2.1.0
 
 ## Vendor manifest (no build step)
 
 Copy these files, preserving their relative paths, into
-`vendor/decent-head/2.0.0/` in the host dapp:
+`vendor/decent-head/2.1.0/` in the host dapp:
 
 - `js/main.js`, `js/config.js`, `js/ui.js`, `js/wallet.js`, `js/wallet-logic.js`, `js/ens.js`, `js/chains.js`,
-  `js/ipfs.js`, `js/ipfs-host.js`
+  `js/ipfs.js`, `js/ipfs-host.js`, `js/about.js`
+- About Supporter token (loaded only when `supporterDnft.tokenId` is set):
+  `js/supporter-listing.js`, `js/supporter-purchase.js`, `scripts/supporter-metadata.mjs`,
+  `js/vendor/market/{supporter-listings.mjs,supporter-purchase.mjs,NOTICE}`
 - `js/components/Header.js`
 - `js/components/Header/{AppTitle,WalletConnect,AboutModal,IPFSStatus,IPFSControls,AnkhMenu,orbit}.js`
 - `js/vendor/ethers.umd.min.js`, `js/vendor/ethers.LICENSE.md`
@@ -20,7 +23,7 @@ including nested static-site/IPFS deployment paths. Serve HTTP(S), not `file:`.
 
 ```html
 <script src="./decent-head.config.js"></script>
-<script type="module" src="./vendor/decent-head/2.0.0/js/main.js"></script>
+<script type="module" src="./vendor/decent-head/2.1.0/js/main.js"></script>
 <decent-header></decent-header>
 ```
 
@@ -51,8 +54,8 @@ system or a profile implementation. Host-specific behavior is future work.
 
 ## Branding and chain
 
-Edit `appName`, `subtitle`, `about.title`, `about.summary`, `about.sections`
-(`{title, body}`), `links` and `relatedDapps` (`{label, url}`). Text is escaped;
+Edit `appName`, `subtitle`, `about.title`, `about.summary`, `about.steps`,
+`links` and `relatedDapps` (`{label, url, icon?}`). Text is escaped;
 links accept HTTP(S) and IPFS URIs, not script URLs. Set `theme` with names such
 as `accent`, `accent-2`, `bg-1` through `bg-3`, `title`, `text`, and `muted`, or full
 `--dh-*` property names. Also: `--dh-title-font`, `--dh-orbit-size`, `--dh-orbit-size-mobile`. Alternatively set CSS properties on `decent-header`;
@@ -86,8 +89,9 @@ and disconnect discard outstanding name lookups. ENS names are mutable display
 identities, never payment destinations or authorization proofs.
 
 The ring shows the verified name (or address prefix), four ENS/ETH Breathe
-icons, and the address suffix. Base, Ethereum, and Optimism have bundled chain
-glyphs replacing four blinking sparks. Unknown chains keep neutral sparks,
+icons, and the address suffix. Base (the ecosystem's chain), Ethereum, and
+Optimism have bundled chain glyphs replacing four blinking sparks; the non-Base
+glyphs only label a wallet connected elsewhere. Unknown chains keep neutral sparks,
 never a guessed chain logo. Full addresses remain available in wallet state
 and the button tooltip.
 Forget removes this head’s session/listeners, not the wallet’s site permissions.
@@ -157,13 +161,27 @@ await validateAndRestore(backup);
 These methods do not show consent prompts themselves: a calling host/widget
 must provide its own explicit consent/validation UI.
 
+## About modal
+
+The About modal has no dropdowns, accordions or confirm dialogs. It shows the
+summary, a call to support, an illustrated walkthrough, link chips and related
+dapps. Its header shows the app's Supporter token (or a "coming soon" slot).
+
+- `about.steps`: 3–5 `{icon, title, body, more?}` steps (`image` may replace
+  `icon`). `more` becomes an ⓘ popup; keep `body` to one short line. 2.0
+  `about.sections` (`{title, body}`) still render, as steps.
+- `about.icon`, `about.image` (hero art) and `about.stepsTitle` are optional.
+- `links`/`relatedDapps` render as high-contrast chips; add `icon` for a glyph.
+
+See [Supporter listing and payments](#supporter-listing-and-payments) for the
+header token.
+
 ## Storage controls
 
 The IPFS dialog initially shows compact storage/community choices and supported
 host actions. Expand **Storage provider** to enter credentials; local-node
 selection hides irrelevant Pinata fields. **Community pinning** and **Restore a
-backup** reveal their inputs only when requested. About sections are likewise
-collapsed. Both dialogs close using the sticky top-right cross, Escape, or a
+backup** reveal their inputs only when requested. Both dialogs close using the sticky top-right cross, Escape, or a
 click outside the dialog; closing does not cancel an already-submitted upload
 or blockchain transaction.
 
@@ -224,14 +242,34 @@ Do not request accounts at widget mount.
 `supporter/buy.html?chainId=8453&escrow=0x31b07b83e99A9bdF379bf40225b8A80d3804C89d&listingId=ID`
 is a purchase landing route for the approved Base Supporter deployment. It reads
 the listing, requires an active stocked $10 USDC token from the approved NFT
-contract, and enables **Review purchase** only after verification. Buying still
-requires an explicit wallet action, chain confirmation and exact approval.
+contract, and enables **Buy 1 · price** only after verification. That one press
+opens the About Supporter panel, rechecks the listing and opens the wallet, with
+visible Check → Approve → Confirm → Receipt progress and exact approval.
 The price is rechecked before purchase; a changed price is rejected.
 This route does not mint or prove that a particular version is registered:
 the [release protocol](SUPPORTER-RELEASES.md) binds that separately to metadata
 and mint evidence before announcing its purchase link.
 
-No contract/listing is bundled as a live sales default. Set `supporterDnft`:
+No contract/listing is bundled as a live sales default. The About header shows
+the token set in `supporterDnft`; tapping it opens the purchase panel (flip art,
+price, stock, an ⓘ payment split and one **Buy 1** press). Shapes:
+
+- `null`, or `{ trackUrl }`: a "Supporter token coming soon" slot, with an
+  optional **Follow along** link (e.g. the issue tracking the token).
+- `{ tokenId, listingId }`: a Base Supporter ERC-1155 token
+  (`0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B`) listed on DecentSupporterListings
+  (`0x77a4D39E1926dB9870De6172aB8079c2CfA68946`). The purchase reuses DecentCanopy's
+  vendored DecentMarket engine: it verifies the creator's listing (seller roles,
+  fees, quote and custody), approves the exact USDC amount if needed, buys one,
+  verifies the receipt and keeps a local journal so a reload cannot double-send.
+  Set `projectKey` if the token metadata lacks a creator-matching `decentProjectId`.
+  Optional `title`, `image`, `back` and `marketUrl` override the metadata and links.
+- `{ tokenId }` only: the token is shown, but not for sale.
+- The 2.0 escrow shape below (`escrowAddress` + `listingId`) still works.
+
+Front art comes from the token metadata `image`; `properties.back_image` adds a
+back, a ↻ flip hint and a tap-to-flip panel. A successful purchase dispatches
+`decenthead:supporter-purchased` on `window` with `{tokenId, listingId, hash}`.
 
 ```js
 window.DECENT_CONFIG.supporterDnft = {
@@ -251,9 +289,10 @@ Use real addresses before enabling purchase buttons. Omit escrow or PayPal
 fields to disable those flows. The escrow ABI retains `getListing`,
 `getNFTBalance`, `purchaseWithETH`, and `purchaseWithToken` from v1. A purchase
 uses the shared discovered wallet, ensures the listing chain, verifies the
-configured NFT/tokenId and live inventory, confirms price, approves only the
-required ERC-20 amount and waits for confirmation. Prices are shown in ETH or
-raw token units to avoid guessing arbitrary token decimals.
+configured NFT/tokenId and live inventory, rechecks the price, approves only the
+required ERC-20 amount and waits for confirmation. There is no confirm dialog:
+the Buy button shows the price and the wallet is the review step. Prices show in
+ETH, USDC, or raw token units to avoid guessing arbitrary token decimals.
 
 PayPal amounts are configured independently from token pricing. Its SDK loads
 only on click. Captures show a receipt and optional **Email merchant** link;

@@ -1,0 +1,12 @@
+DecentMarket Supporter listings reader and purchase journal
+Source repository: https://github.com/TheJollyLaMa/DecentMarket (Apache-2.0)
+Copied from DecentCanopy scripts/vendor/market/ at commit
+d7d087e4bca04803b93a0335b9a9ca0144b1953b, which adapts DecentMarket
+js/supporter-listings.mjs (9fdc456) and js/supporter-purchase.mjs (a617442)
+to an ethers UMD runtime and verifies wallet-wrapped and ERC-4337 receipts.
+DecentHead uses them for the About modal's one-press purchase through
+DecentSupporterListings on Base. One adaptation: supporter-purchase.mjs reads
+globalThis.DecentHeadEthers before globalThis.ethers, so hosts that keep ethers
+v5 (or none) on window still get the head's ethers v6. Otherwise unchanged;
+keep behavior aligned with DecentCanopy.
+Apache-2.0; see ../../../LICENSE.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IPFSSession } from '../vendor/decent-head/2.0.0/js/ipfs.js';
+import { IPFSSession } from '../vendor/decent-head/2.1.0/js/ipfs.js';
 
 const options = {
   default: 'pinata',
