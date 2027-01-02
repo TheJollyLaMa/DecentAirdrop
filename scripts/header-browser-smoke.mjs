@@ -140,7 +140,9 @@ try {
     await page.evaluate(() => { walletTest.reject = false; });
     await header.getByRole('button', { name: 'Connect wallet', exact: true }).click();
     await header.getByRole('button', { name: 'Disconnect wallet', exact: true }).waitFor();
-    await header.locator('wallet-connect').getByText(/Optimism/).waitFor();
+    assert.equal(await header.locator('wallet-connect #status').textContent(), '', 'no address · chain line under the wallet');
+    assert.equal(await header.locator('ipfs-status #label').isHidden(), true, 'no IPFS · provider line');
+    assert.equal(await header.locator('app-title p').isHidden(), true, 'no subtitle');
     await page.locator('#send-airdrop').click();
     await page.locator('#status').getByText(/no configured airdrop deployment/).waitFor();
     assert.equal(await page.evaluate(() => walletTest.requests.filter(method => method === 'eth_requestAccounts').length), 2);
@@ -155,11 +157,11 @@ try {
     assert.equal(await page.evaluate(() => DecentHead.getWallet().snapshot().address), '0x' + '2'.repeat(40));
     await page.evaluate(() => walletTest.emit('chainChanged', '0x270f'));
     assert.equal(await page.evaluate(() => DecentHead.getWallet().snapshot().chainId), '0x270f');
-    await header.locator('wallet-connect').getByText(/chain 9999/i).waitFor();
+    assert.equal(await header.locator('wallet-connect #status').textContent(), '', 'chain changes stay off the caption');
     await page.locator('#send-airdrop').click();
     await page.locator('#status').getByText(/Unsupported network/).waitFor();
     await page.evaluate(() => walletTest.emit('chainChanged', '0x2105'));
-    await header.locator('wallet-connect').getByText(/Base/).waitFor();
+    await header.locator('wallet-connect img.spark.chain').first().waitFor();
     await page.locator('#prepare-airdrop').click();
     await page.locator('#status').getByText(/Prepared only.*Base/).waitFor();
     await page.locator('#send-airdrop').click();

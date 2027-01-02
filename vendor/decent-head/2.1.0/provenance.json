@@ -47,7 +47,8 @@
     "IPFSControls.js: community pin disabled until receiver host replication adapter exists",
     "WalletConnect.js: nullable configured chain name guard",
     "css/decent-head.css: clip horizontal orbit paint to preserve 375px document bounds",
-    "IPFSStatus.js: readiness requires verified snapshot.connection state"
+    "IPFSStatus.js: readiness requires verified snapshot.connection state",
+    "AppTitle.js, IPFSStatus.js, WalletConnect.js, config.js: captions option and empty-subtitle hiding backported from DecentHead 2.2.0 (4b2ce40, TheJollyLaMa/DecentHead#44)"
   ],
   "upstreamSha256": {
     "js/main.js": "715f86457bc4f17b0126a166c5def8f89ff1b48078b4c6a7156c2c180df79266",

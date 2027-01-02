@@ -115,8 +115,9 @@ export class WalletConnect extends HTMLElement {
     const mobile = root.querySelector('#mobile');
     mobile.hidden = !!available.length;
     mobile.href = `https://metamask.app.link/dapp/${location.host}${location.pathname}${location.search}${location.hash}`;
+    // captions.wallet false drops only the connected address line; prompts and errors still show.
     root.querySelector('#status').textContent = state.connected
-      ? `${state.ensName || `${state.address.slice(0, 6)}…${state.address.slice(-4)}`} · ${chainName(state.chainId)}`
+      ? config.captions?.wallet === false ? '' : `${state.ensName || `${state.address.slice(0, 6)}…${state.address.slice(-4)}`} · ${chainName(state.chainId)}`
       : this.connecting ? 'Check your wallet…' : available.length ? 'Connect only when you choose.' : 'No injected wallet detected.';
     root.querySelector('.identity-note').textContent = state.ensStatus === 'unavailable' ? 'ENS unavailable · showing address' : '';
     setRing(root, '', state.connected ? 'connected' : 'idle');

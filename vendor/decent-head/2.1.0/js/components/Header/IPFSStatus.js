@@ -34,7 +34,9 @@ export class IPFSStatus extends HTMLElement {
     const ready = detail.connection?.state === 'ready';
     const cid = detail.cid ? ` ✦ ${detail.cid.slice(0, 12)}…` : '';
     setRing(this.shadowRoot, `✦ IPFS ✦ ${provider}${cid} ✦ YOUR DATA ✦ YOUR CHOICE `, ready ? 'ready' : 'idle');
-    this.shadowRoot.querySelector('#label').textContent = `IPFS · ${detail.provider === 'local' ? 'your node' : detail.provider} · ${detail.connection?.state || 'unverified'}`;
+    const label = this.shadowRoot.querySelector('#label');
+    label.textContent = `IPFS · ${detail.provider === 'local' ? 'your node' : detail.provider} · ${detail.connection?.state || 'unverified'}`;
+    label.hidden = config.captions?.ipfs === false;
   }
 }
 if (!customElements.get('ipfs-status')) customElements.define('ipfs-status', IPFSStatus);

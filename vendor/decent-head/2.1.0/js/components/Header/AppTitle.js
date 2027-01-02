@@ -32,7 +32,9 @@ export class AppTitle extends HTMLElement {
       image.src = icon; image.alt = ''; button.querySelector('.name').before(image);
       button.style.setProperty('--icon-em', '1.2');
     }
-    this.shadowRoot.querySelector('p').textContent = config.subtitle;
+    const subtitle = this.shadowRoot.querySelector('p');
+    subtitle.textContent = config.subtitle || '';
+    subtitle.hidden = !config.subtitle;
     button.onclick = () => this.dispatchEvent(new CustomEvent('decenthead:about', { bubbles:true, composed:true }));
   }
   endRects() { return [...this.shadowRoot.querySelectorAll('.end')].filter(end => end.offsetParent).map(end => end.getBoundingClientRect()); }
